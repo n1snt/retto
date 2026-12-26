@@ -6,7 +6,7 @@ No remote URL is assumed. Create or select the owner-approved GitHub repository,
 
 Private repositories build and test documentation without publishing it. To opt in only if your GitHub plan supports Pages and the intended site visibility is acceptable, set **Settings → Secrets and variables → Actions → Variables → RETTO_PAGES** to `true`. A private repository does not necessarily mean a private site.
 
-App CI and Pages run independently on PRs and default-branch pushes. App and packaging changes run `make verify-app` on `macos-15-intel`. Pages inputs run the shared Rust tests and `make docs` on Ubuntu. Changes to shared rules and build inputs trigger both. A website-only change doesn't require a Mac; a native-only change doesn't redeploy the site. Only a successful Pages build on a default-branch push can upload and deploy the site. Deployment skips with a notice until the Pages source is GitHub Actions. The deployment environment reports the actual URL. This is a native application: Pages hosts docs, not the macOS runtime. Links work at repository subpaths. No PAT, registry credentials, CNAME or external hosting is required.
+App CI and Pages run independently on PRs and default-branch pushes. App and packaging changes run `make verify-app` on `macos-26-intel`. Pages inputs run the shared Rust tests and `make docs` on Ubuntu. Changes to shared rules and build inputs trigger both. A website-only change doesn't require a Mac; a native-only change doesn't redeploy the site. Only a successful Pages build on a default-branch push can upload and deploy the site. Deployment skips with a notice until the Pages source is GitHub Actions. The deployment environment reports the actual URL. This is a native application: Pages hosts docs, not the macOS runtime. Links work at repository subpaths. No PAT, registry credentials, CNAME or external hosting is required.
 
 ## Prepare a version
 
@@ -36,7 +36,7 @@ git push origin refs/tags/v0.2.0-rc.1
 
 ## Publication and recovery
 
-The tag workflow checks the exact tag, default branch ancestry, SemVer and manifest equality. Two native jobs run the locked app checks, package and smoke-test their extracted ZIPs: `macos-26` for arm64 and `macos-15-intel` for x86_64. Both must pass. The Ubuntu publishing job alone has contents write. It verifies both archive sets separately, then assembles two ZIPs, one architecture-selecting retto.rb and a combined SHA256SUMS. It checks the remote tag against HEAD, stages a draft, verifies uploaded GitHub SHA-256 digests and only then publishes. Prereleases are not latest. The Actions transfer artifact is replaceable on a full rerun; GitHub Release assets are never overwritten.
+The tag workflow checks the exact tag, default branch ancestry, SemVer and manifest equality. Two native jobs run the locked app checks, package and smoke-test their extracted ZIPs: `macos-26` for arm64 and `macos-26-intel` for x86_64. Both must pass. The Ubuntu publishing job alone has contents write. It verifies both archive sets separately, then assembles two ZIPs, one architecture-selecting retto.rb and a combined SHA256SUMS. It checks the remote tag against HEAD, stages a draft, verifies uploaded GitHub SHA-256 digests and only then publishes. Prereleases are not latest. The Actions transfer artifact is replaceable on a full rerun; GitHub Release assets are never overwritten.
 
 Inspect the workflow summary and the Releases tab. With gh authenticated for the intended repository, for example:
 
