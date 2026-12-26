@@ -74,4 +74,4 @@ retto --version
 
 If Homebrew requests trust, review the recipe first and authorize only that cask. For a published build use the verified release’s `retto.rb` instead of the local file. Run `brew uninstall --cask local/retto/retto` to remove a test install. Don't force an overwrite of an existing installation.
 
-No Homebrew or other registry is updated. Ad-hoc signing checks bundle integrity, not publisher identity. Developer ID signing and Apple notarization require separate owner credentials and are not performed by this workflow.
+The [public tap](https://github.com/n1snt/homebrew-tap) checks for newer stable releases hourly. To sync immediately, run `gh workflow run update.yml --repo n1snt/homebrew-tap`. Its own workflow validates GitHub asset digests, both ZIPs, the checksum file and a reviewed cask template before committing. Verify the tap cask matches the released file before advertising an update. No central Homebrew registry is modified. Ad-hoc signing checks bundle integrity, not publisher identity. Developer ID signing and Apple notarization require separate owner credentials and are not performed by this workflow.

@@ -1,14 +1,21 @@
 <article class="downloads">
   <h1>Downloads</h1>
   <p>Retto runs on macOS 14 or later.</p>
+  <h2>Homebrew</h2>
+  <p>Homebrew installs both the app and the terminal command. <a href="https://github.com/n1snt/homebrew-tap/blob/main/Casks/retto.rb">Review the cask</a> before trusting it. Skip the trust step on older versions without <code>brew trust</code>.</p>
+  <pre class="install"><code>brew tap n1snt/tap
+brew trust --cask n1snt/tap/retto
+brew install --cask n1snt/tap/retto</code></pre>
+  <p>To upgrade, run <code>brew update &amp;&amp; brew upgrade --cask n1snt/tap/retto</code>. Don’t install over a manual copy.</p>
+  <h2>Manual download</h2>
   <div class="buttons">
-    <a class="primary" href="{repo}/archive/refs/heads/main.zip">Download source ↓</a>
-    <a href="{repo}/releases">GitHub Releases ↗</a>
+    <a class="primary" href="{repo}/releases/latest">Latest release ↗</a>
+    <a href="{repo}/archive/refs/heads/main.zip">Download source ↓</a>
   </div>
-  <p>For source downloads, <a href="#source">build the app first</a>. For a macOS release ZIP, follow these steps:</p>
+  <p>Unzip the release or <a href="#source">build from source</a>, then move <strong>Retto.app</strong> to Applications.</p>
+  <h2>First launch</h2>
   <ol>
-    <li>Unzip the download and move <strong>Retto.app</strong> to Applications.</li>
-    <li>Quit other window managers that use the same shortcuts. Open Retto and choose whether to install the terminal command.</li>
+    <li>Quit other window managers that use the same shortcuts. Open Retto. Manual installs offer to link the terminal command.</li>
     <li>Allow Retto in <strong>System Settings → Privacy &amp; Security → Accessibility</strong>.</li>
   </ol>
   <p class="hint">Choose <code>arm64</code> for Apple Silicon or <code>x86_64</code> for Intel. Builds aren’t notarized. If macOS blocks a download, build from source.</p>

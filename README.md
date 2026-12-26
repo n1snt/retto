@@ -4,6 +4,14 @@ Retto is a keyboard-first window manager for macOS, built in Rust. Put your edit
 
 [Website](https://n1snt.github.io/retto/) · [Config & validator](https://n1snt.github.io/retto/configuration.html) · [Downloads](https://n1snt.github.io/retto/downloads.html) · macOS 14+
 
+**Install with Homebrew** · [Review the cask](https://github.com/n1snt/homebrew-tap/blob/main/Casks/retto.rb) before trusting it. Skip the trust step if your Homebrew version doesn't support it.
+
+```sh
+brew tap n1snt/tap
+brew trust --cask n1snt/tap/retto
+brew install --cask n1snt/tap/retto
+```
+
 [![Retto layout illustration: a config editor on the left, Terminal and a shortcut reference on the right](docs/retto.png)](https://n1snt.github.io/retto/)
 
 ## How fast is it?
@@ -20,9 +28,11 @@ Median times from CLI launch to observed window changes, 16 actions per profile 
 
 ## Get started
 
-1. Get a macOS ZIP from [Releases](https://github.com/n1snt/retto/releases) when available, or [build from source](#build-from-source). Choose `arm64` for Apple Silicon or `x86_64` for Intel. Builds aren't notarized.
-2. Move **Retto.app** to Applications. Quit other window managers using the same shortcuts, then open Retto.
-3. Allow Retto in **System Settings → Privacy & Security → Accessibility**. Installing the terminal command is optional.
+1. Install with Homebrew above, download a [release ZIP](https://github.com/n1snt/retto/releases/latest) (`arm64` for Apple Silicon, `x86_64` for Intel), or [build from source](#build-from-source). Builds aren't notarized.
+2. For manual installs, move **Retto.app** to Applications. Homebrew installs both the app and CLI. Don't install over a manual copy.
+3. Quit other window managers using the same shortcuts, open Retto and allow it in **System Settings → Privacy & Security → Accessibility**.
+
+To update a Homebrew install, run `brew update && brew upgrade --cask n1snt/tap/retto`.
 
 Hold **Control + Option** and press a key:
 

@@ -60,7 +60,10 @@ button:enabled:hover { border-color: var(--green); }
   align-items: center;
   padding: clamp(3rem, 7vw, 6rem) 0;
 }
+.hero > div { min-width: 0; }
 .hero h1 { line-height: 1.04; }
+.install { padding: .85rem 1rem; font-size: clamp(.77rem, 1.23vw, .99rem); user-select: all; }
+.install code { line-height: 1.75; }
 .hero p:not(.hint) { font-size: 1.15rem; max-width: 37ch; margin: 1.45rem 0; }
 .hero .primary { padding: .78rem 1.38rem; font-size: 1rem; }
 .hero .buttons { gap: 1.5rem; }
