@@ -70,6 +70,20 @@ void stopHost(void) {
     dispatch_async(dispatch_get_main_queue(), ^{ [NSApp terminate:nil]; });
 }
 
+bool dirWritable(const char *path) {
+    return access(path, W_OK | X_OK) == 0;
+}
+
+bool cliAlert(const char *title, const char *message, bool confirm) {
+    NSAlert *alert = [NSAlert new];
+    alert.messageText = [NSString stringWithUTF8String:title];
+    alert.informativeText = [NSString stringWithUTF8String:message];
+    [alert addButtonWithTitle:confirm ? @"Install" : @"OK"];
+    if (confirm) [alert addButtonWithTitle:@"Not Now"].keyEquivalent = @"\e";
+    [NSApp activate];
+    return [alert runModal] == NSAlertFirstButtonReturn;
+}
+
 @interface RettoDelegate : NSObject <NSApplicationDelegate>
 @end
 @implementation RettoDelegate
@@ -82,6 +96,7 @@ void stopHost(void) {
     retto_activate(NSWorkspace.sharedWorkspace.frontmostApplication.bundleIdentifier.UTF8String);
 }
 - (void)applicationDidFinishLaunching:(NSNotification *)notification {
+    retto_cli(true);
     [NSWorkspace.sharedWorkspace.notificationCenter addObserver:self selector:@selector(activate:)
         name:NSWorkspaceDidActivateApplicationNotification object:nil];
     [self activate:notification];
@@ -96,8 +111,9 @@ void stopHost(void) {
     case 1: retto_event(1); break;
     case 2: retto_event(2); break;
     case 3: retto_event(3); break;
-    case 4: [NSApp orderFrontStandardAboutPanel:nil]; break;
-    case 5: stopHost(); break;
+    case 4: retto_cli(false); break;
+    case 5: [NSApp orderFrontStandardAboutPanel:nil]; break;
+    case 6: stopHost(); break;
     }
 }
 @end
@@ -115,7 +131,7 @@ void updateMenu(bool show, bool pause, bool reload) {
     NSMenu *menu = [NSMenu new];
     NSArray *labels = @[@"Open Configuration", @"Reload Configuration",
         paused ? @"Resume Shortcuts" : @"Pause Shortcuts",
-        @"Launch at Login", @"About Retto", @"Quit Retto"];
+        @"Launch at Login", @"Install or Repair CLI…", @"About Retto", @"Quit Retto"];
     for (NSUInteger i = 0; i < labels.count; ++i) {
         NSMenuItem *item = [menu addItemWithTitle:labels[i] action:@selector(select:) keyEquivalent:@""];
         item.tag = i;

@@ -13,7 +13,7 @@ All fields are booleans.
 | Key | Default | Effect |
 | --- | --- | --- |
 | general.launch_at_login | false | Request login registration from an installed Retto.app. macOS may require approval under General → Login Items. Set false and reload to remove an active registration. |
-| general.menu_bar_icon | false | Show a status menu for opening config, reloading, pausing, login, About and Quit. No Dock icon. |
+| general.menu_bar_icon | false | Show a status menu for opening config, reloading, pausing, login, installing or repairing the CLI, About and Quit. No Dock icon. |
 | general.live_reload | true | Watch file writes and atomic replacements; coalesce events for 80 ms. |
 | behavior.maximize_respects_gaps | true | False removes outer gaps only for maximize. Never covers the menu bar or Dock deliberately. |
 | behavior.follow_window_to_display | true | Request AXRaise for the transferred window. Does not warp the pointer or switch Spaces. |

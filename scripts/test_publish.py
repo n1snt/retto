@@ -1,5 +1,10 @@
+import hashlib
+from pathlib import Path
+import tempfile
 import unittest
-from publish import notes, verify_assets
+
+from cask import write_casks
+from publish import notes, verify_assets, verify_package
 from version import version
 
 
@@ -14,6 +19,26 @@ class Draft(unittest.TestCase):
                 verify_assets(dict(draft=True, assets=[dict(asset, **changed)]), expected)
         with self.assertRaises(RuntimeError):
             verify_assets(dict(draft=False, assets=[]), expected)
+
+    def test_casks_target_verified_app_and_publish_only_remote_recipe(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            dist = Path(tmp) / "dist"
+            dist.mkdir()
+            archive = dist / "Retto-1.2.3-macOS-arm64.zip"
+            archive.write_bytes(b"test archive")
+            local, release = write_casks(archive, "1.2.3", "arm64", Path(tmp) / "tap/Casks")
+            for recipe in (local, release):
+                text = recipe.read_text()
+                self.assertIn('binary "#{appdir}/Retto.app/Contents/MacOS/retto"', text)
+                self.assertIn("depends_on macos: :sonoma", text)
+                self.assertIn(hashlib.sha256(archive.read_bytes()).hexdigest(), text)
+            self.assertIn(archive.resolve().as_uri(), local.read_text())
+            self.assertIn("/releases/download/v#{version}/", release.read_text())
+            self.assertNotIn("file://", release.read_text())
+            self.assertIn("retto.rb", verify_package(dist, "v1.2.3"))
+            release.write_bytes(local.read_bytes())
+            with self.assertRaisesRegex(ValueError, "Cask"):
+                verify_package(dist, "v1.2.3")
 
     def test_release_notes(self):
         self.assertIn("SHA256SUMS", notes("v" + version()))

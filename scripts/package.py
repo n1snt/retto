@@ -1,10 +1,10 @@
-import hashlib
 import json
 import plistlib
 import shutil
 import subprocess
 import tempfile
 from pathlib import Path
+from cask import write_casks
 from smoke import smoke
 from version import version, validate
 
@@ -59,8 +59,8 @@ def package(v):
         raise ValueError(arch)
     archive = dist / f"Retto-{v}-macOS-{arch}.zip"
     command("ditto", "-c", "-k", "--keepParent", app, archive)
-    digest = hashlib.sha256(archive.read_bytes()).hexdigest()
-    (dist / "SHA256SUMS").write_text(f"{digest}  {archive.name}\n")
+    for recipe in write_casks(archive, v, arch, root / "homebrew/Casks"):
+        command("/usr/bin/ruby", "-c", recipe)
     with tempfile.TemporaryDirectory() as tmp:
         command("ditto", "-x", "-k", archive, tmp)
         extracted = Path(tmp) / app.name

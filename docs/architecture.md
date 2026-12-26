@@ -14,6 +14,7 @@ build.rs                  clang, archive and framework linkage
 config.toml               embedded defaults and user template
 src/
   main.rs                 argument routing, file operations and schema export
+  cli_install.rs          consent, destination choice and safe CLI symlinks
   config.rs, keys.rs      parsing, validation, gap precedence, Carbon key encoding
   layout.rs               actions, geometry and per-window cycle history
   animation.rs            deterministic elapsed-time easing and spring integration
@@ -24,12 +25,12 @@ src/
   tests.rs                deterministic rule tests
 native/
   bridge.h                C-compatible frames, shortcuts and callback declarations
-  host.m                  AppKit, Carbon, menu, login and filesystem events
+  host.m                  AppKit, Carbon, consent alerts, menu, login and filesystem events
   clock.m                 screen-synchronized animation callbacks
   window.m                Accessibility and visible screen coordinates
 tests/cli.rs              process-level CLI tests
 scripts/                  size, site/style, requirements, icon, package/smoke,
-                          version, publish and delivery tests
+                          cask generation, version, publish and delivery tests
 docs/                     configuration, actions, performance, architecture, acceptance, release
 Makefile                  local and CI commands
 README.md, CONTRIBUTING.md, CHANGELOG.md, LICENSE
@@ -38,6 +39,8 @@ README.md, CONTRIBUTING.md, CHANGELOG.md, LICENSE
 Generated artifacts go under target, never in source. The bundle includes both Retto’s license and third-party dependency notices. The Pages builder renders repository Markdown directly; no second copy of a guide.
 
 ## Boundaries
+
+Only a copy in /Applications or ~/Applications can install the CLI. AppKit asks for consent outside a runtime borrow because a modal alert can dispatch other events. Rust selects the destination and rechecks it before linking. The CLI subcommand is an explicit install request. Neither path runs the user's shell.
 
 The CLI selects an offline operation or sends a bounded local command through a user-private Unix socket. The listener holds an exclusive file lock and waits synchronously while AppKit handles each request. The main run loop owns hotkeys, AX elements and window histories. Only the worker calls the synchronous main-queue handoff. Do not block the main thread waiting on that worker.
 

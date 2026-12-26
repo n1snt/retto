@@ -168,6 +168,14 @@ pub fn command(cmd: &str) -> Result<String, String> {
     })
 }
 #[unsafe(no_mangle)]
+extern "C" fn retto_cli(first_launch: bool) {
+    // A modal alert pumps AppKit events. Don't hold a Runtime borrow across it.
+    if !first_launch || with_app(|app| app.prompt) {
+        crate::cli_install::offer(first_launch);
+    }
+}
+
+#[unsafe(no_mangle)]
 extern "C" fn retto_key(index: usize) {
     with_app(|app| {
         if !app.paused

@@ -1,6 +1,6 @@
 # Development
 
-Use a Mac with macOS 14+, Apple development tools (clang, Swift, iconutil, codesign), rustup, Make, curl and Python 3.9+ with venv. No account, signing identity or Accessibility grant is required for automated checks. A GUI login session is needed for AppKit.
+Use a Mac with macOS 14+, Apple development tools (clang, Swift, iconutil, codesign), rustup, Make, curl, system Ruby (cask syntax check) and Python 3.9+ with venv. No account, signing identity or Accessibility grant is required for automated checks. A GUI login session is needed for AppKit.
 
 ```sh
 make install
@@ -19,7 +19,7 @@ Install fetches locked crates, provisions the Python venv with hash-locked docs 
 | Optimized CLI | make build |
 | Build and link-check site under /retto/ | make docs |
 | Preview at http://127.0.0.1:8000/retto/ | make preview |
-| Bundle, zip, verify signature and smoke-test extracted app | make package |
+| Bundle, zip, generate casks, verify signature and smoke-test extracted app and CLI | make package |
 | All quality gates including packaging | make verify |
 
 ## Writing commits

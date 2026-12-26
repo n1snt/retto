@@ -1,6 +1,7 @@
 """Exercise a built binary in isolation, without touching the user's windows."""
 import json
 import os
+import shutil
 from pathlib import Path
 import subprocess
 import tempfile
@@ -22,6 +23,17 @@ def exercise(binary, home, version):
     cli("check")
     assert len(cli("list-bindings").splitlines()) == 10
     assert json.loads(cli("preview", "left-half")) == dict(x=8, y=8, w=708, h=884)
+    # Simulate an installed app without writing to a real bin directory.
+    bin_dir = home / "bin"
+    bin_dir.mkdir()
+    cli("install-cli", str(bin_dir), success=False)
+    installed = home / "Applications/Retto.app"
+    shutil.copytree(binary.parents[2], installed)
+    binary = installed / "Contents/MacOS/retto"
+    cli("install-cli", "relative", success=False)
+    cli("install-cli", str(bin_dir))
+    cli("install-cli", str(bin_dir))
+    assert (bin_dir / "retto").resolve() == binary.resolve()
     base = "[keybindings]\n[general]\nlaunch_at_login=false\n"
     path.write_text(base)
     app = subprocess.Popen([binary, "--no-prompt"], env=env)
@@ -34,6 +46,12 @@ def exercise(binary, home, version):
             raise RuntimeError(f"host never reported {message} (exit {app.poll()})")
 
         wait_for("ready")
+        assert not (path.parent / "cli-prompted").exists()
+        shell = subprocess.check_output(
+            ["/bin/zsh", "-fc", "retto status"],
+            env=dict(env, PATH=f"{bin_dir}:/usr/bin:/bin"), text=True, timeout=8,
+        )
+        assert "running;" in shell
         cli("--no-prompt", success=False)
         cli("pause")
         assert "paused=true" in cli("status")

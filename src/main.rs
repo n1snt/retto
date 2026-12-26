@@ -1,4 +1,5 @@
 mod animation;
+mod cli_install;
 mod config;
 mod ipc;
 mod keys;
@@ -19,7 +20,7 @@ use std::{
 };
 use strum::VariantNames;
 const HELP: &str =
-    "retto [--no-prompt|init|check|config|schema|list-actions|list-bindings|list-displays|doctor|
+    "retto [--no-prompt|install-cli [BIN_DIR]|init|check|config|schema|list-actions|list-bindings|list-displays|doctor|
        run ACTION|preview ACTION|status|reload|pause|resume|stop|restart|--version]
 No arguments: start the background app. preview: use a virtual 1440x900 screen.";
 
@@ -42,6 +43,9 @@ fn run(args: &[&str]) -> Result<(), Box<dyn std::error::Error>> {
         ["--version"] => println!("retto {}", env!("CARGO_PKG_VERSION")),
         ["--help" | "-h"] => println!("{HELP}"),
         ["schema"] => println!("{}", schema()?),
+        ["install-cli"] | ["install-cli", _] => {
+            println!("{}", cli_install::install(args.get(1).map(Path::new))?);
+        }
         ["init"] => {
             fs::create_dir_all(&dir)?;
             fs::File::create_new(&path)?.write_all(config::DEFAULTS.as_bytes())?;

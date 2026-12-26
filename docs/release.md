@@ -36,7 +36,7 @@ git push origin refs/tags/v0.2.0-rc.1
 
 ## Publication and recovery
 
-The tag workflow checks the exact tag, default branch ancestry, SemVer and manifest equality. It reruns the same locked checks on macos-15 (Apple Silicon), packages Retto-VERSION-macOS-arm64.zip and SHA256SUMS, extracts and tests the exact ZIP. The Linux publishing job alone has contents write. It compares the remote tag to HEAD, checks the archive digest, stages a draft, verifies uploaded GitHub SHA-256 digests and only then publishes. Prereleases are not latest. The Actions transfer artifact is replaceable on a full rerun; GitHub Release assets are never overwritten.
+The tag workflow checks the exact tag, default branch ancestry, SemVer and manifest equality. It reruns the same locked checks on macos-15 (Apple Silicon), packages Retto-VERSION-macOS-arm64.zip, retto.rb and SHA256SUMS, extracts and tests the exact ZIP. The Linux publishing job alone has contents write. It compares the remote tag to HEAD, checks the archive digest, stages a draft, verifies uploaded GitHub SHA-256 digests and only then publishes. Prereleases are not latest. The Actions transfer artifact is replaceable on a full rerun; GitHub Release assets are never overwritten.
 
 Inspect the workflow summary and the Releases tab. With gh authenticated for the intended repository, for example:
 
@@ -53,5 +53,25 @@ Confirm the expected commit, asset names, stable/prerelease state, release notes
 - A stale, mismatched or partial draft asset stops publication. Inspect it. Only with authorization remove the failed draft (never its tag), then retry if the commit is sound. Don't replace public assets.
 - If publication might have succeeded, inspect first. A published release is immutable by policy. For faulty code, ship a new patch or prerelease version through review. Never move or delete a pushed tag.
 - A Pages failure is independent. Check Pages source and environment branch policy and rerun the failed deploy after correction.
+
+## Homebrew cask
+
+`make package` generates two recipes from the exact version and ZIP digest. Both install Retto.app and use Homebrew’s binary stanza to link the bundled CLI into the Homebrew prefix. A cask-managed installation needs no additional CLI install. Do not mix a manual install with a cask in the same location.
+
+- `target/homebrew/Casks/retto.rb` uses an absolute file URL for testing the local ZIP. Keep the ZIP in place. Never publish this recipe.
+- `target/dist/retto.rb` references the matching GitHub Release ZIP. It is staged and checksum-verified with the app and only works after that release exists. No public tap is automatically created.
+
+To test in a clean Homebrew installation with no existing Retto app or CLI, review the generated file, then create a local tap once and copy in the recipe:
+
+```sh
+brew tap-new local/retto
+tap="$(brew --repository local/retto)"
+mkdir -p "$tap/Casks"
+cp target/homebrew/Casks/retto.rb "$tap/Casks/retto.rb"
+brew install --cask local/retto/retto
+retto --version
+```
+
+If Homebrew requests trust, review the recipe first and authorize only that cask. For a published build use the verified release’s `retto.rb` instead of the local file. Run `brew uninstall --cask local/retto/retto` to remove a test install. Don't force an overwrite of an existing installation.
 
 No Homebrew or other registry is updated. Ad-hoc signing checks bundle integrity, not publisher identity. Developer ID signing and Apple notarization require separate owner credentials and are not performed by this workflow.

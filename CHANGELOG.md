@@ -7,4 +7,5 @@ Initial release candidate for local verification. No publication implied.
 - Keyboard-only macOS tiling with ten default shortcuts, repeat cycling, gaps, restore and multi-display actions.
 - Display-synchronized springs and easing, including ProMotion support, with fewer redundant Accessibility updates and support for Reduce Motion.
 - TOML layouts, exclusions, configuration reload, CLI and optional menu bar.
+- Optional first-launch CLI linking, menu repair, an install-cli command and a checksum-pinned Homebrew recipe.
 - Source-available under MITNC-1.1. macOS 14 or newer. Release ZIPs are ad-hoc signed, not notarized.

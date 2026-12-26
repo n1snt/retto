@@ -28,17 +28,19 @@ Focus a resizable window. Press **Control + Option + A** for the left half. Pres
 
 ## Install the app
 
-For local packaging, follow [development setup](CONTRIBUTING.md) and run `make package`. Open `target/Retto.app` or copy it to Applications. For published builds, use this repository's **Releases** tab when available. Download the matching ZIP and SHA256SUMS to the same folder; run `shasum -a 256 -c SHA256SUMS` there before unpacking. The release workflow targets Apple Silicon. Builds are ad-hoc signed, not Apple-notarized. If Gatekeeper blocks a download, build from source instead. No Homebrew cask is published.
-
-Run the installed CLI without a separate installation:
+1. Follow [development setup](CONTRIBUTING.md) and run `make package`, or use [GitHub Releases](https://github.com/n1snt/retto/releases) when available. For a release, download the ZIP, `retto.rb` and `SHA256SUMS` together and run `shasum -a 256 -c SHA256SUMS` before unpacking. Release builds target Apple Silicon and are ad-hoc signed, not notarized. If Gatekeeper blocks the download, build from source.
+2. Quit any running copy. Move `Retto.app` into **Applications**, then open it there. Choose **Install** to link the CLI, or **Not Now** to keep using just the app. An existing working link needs no prompt.
+3. Grant Accessibility access, open a new terminal, and run:
 
 ```sh
-alias retto='/Applications/Retto.app/Contents/MacOS/retto'
+retto status
 retto doctor
 retto list-actions
 retto run restore
 retto stop
 ```
+
+Missed the prompt? Choose **Install or Repair CLI…** in the optional menu bar or run `/Applications/Retto.app/Contents/MacOS/retto install-cli`. See [CLI setup and PATH troubleshooting](docs/actions.md). The [Homebrew recipe](docs/release.md) links the CLI automatically. No public tap is required for the direct app install.
 
 ## Customize
 

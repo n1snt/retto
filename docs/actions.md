@@ -22,12 +22,33 @@ The running host handles both global shortcuts and `retto run ACTION`. Focus mat
 
 Retto selects the display with the greatest overlap. It reads current bounds including Dock and menu bar reservations. Display transfers need two usable screens. The last 128 targeted windows have separate in-memory histories. Restore needs an original frame and consumes it. Moving a settled window manually starts a new baseline on the next tile. A restarted process has no history.
 
+## CLI installation and repair
+
+Launch Retto.app from `/Applications` or `~/Applications`. The first time the CLI is missing, Retto offers to link the bundled executable. **Not Now** dismisses the offer without creating a link. Your decision is remembered in `~/.config/retto/cli-prompted`. Source builds, Downloads and temporary mounts do not prompt.
+
+To retry, enable `menu_bar_icon = true` in the [general settings](configuration.md) and select **Install or Repair CLI…**, or use the full path:
+
+```sh
+/Applications/Retto.app/Contents/MacOS/retto install-cli
+```
+
+For a per-user app, start the command with `~/Applications/` instead. The installer checks for existing commands in `/opt/homebrew/bin` and `/usr/local/bin`, then prefers the first writable one. It falls back to `~/.local/bin`. To select another directory, pass its absolute path after `install-cli`. No administrator privileges or shell profile edits are requested.
+
+Existing working links are reused. Retto only repairs broken symlinks pointing to one of its two supported app locations. An unrelated command is never replaced. Updating the app in place keeps the link working. Homebrew manages its own link when installed via the cask.
+
+If zsh still says **command not found**, open a new login shell or run `rehash`, then check `command -v retto`. For a link in `~/.local/bin`, add the following line to `~/.zshrc` if needed and reopen Terminal:
+
+```sh
+export PATH="$HOME/.local/bin:$PATH"
+```
+
 ## Commands
 
-Start with `retto` or open Retto.app. No arguments starts a resident host; `--no-prompt` suppresses the Accessibility prompt, not the permission check. A second instance for the same user is rejected.
+Start with `retto` or open Retto.app. No arguments starts a resident host; `--no-prompt` suppresses both the CLI offer and Accessibility prompt, not the permission check. A second instance for the same user is rejected.
 
 | Local commands | Result |
 | --- | --- |
+| install-cli [BIN_DIR] | Link the installed app into a standard bin directory or an existing absolute directory. Does not require the host. |
 | init | Create the annotated TOML file without overwriting |
 | check | Validate file, actions and bindings, or built-in defaults if absent |
 | config | Print merged TOML from disk |

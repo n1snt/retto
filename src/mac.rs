@@ -20,6 +20,8 @@ unsafe extern "C" {
     fn hotkeys(keys: *const Shortcut, len: usize) -> usize;
     fn runHost(path: *const c_char) -> i32;
     fn stopHost();
+    fn cliAlert(title: *const c_char, message: *const c_char, confirm: bool) -> bool;
+    fn dirWritable(path: *const c_char) -> bool;
     fn loginItem(enable: bool) -> bool;
     fn updateMenu(show: bool, pause: bool, reload: bool);
 }
@@ -98,6 +100,16 @@ pub fn reduce_motion() -> bool {
 }
 pub fn clock(display: u32) -> bool {
     unsafe { startClock(display) }
+}
+pub fn writable(path: &Path) -> bool {
+    CString::new(path.as_os_str().as_encoded_bytes())
+        .is_ok_and(|s| unsafe { dirWritable(s.as_ptr()) })
+}
+pub fn cli_alert(title: &CStr, message: &str, confirm: bool) -> bool {
+    let Ok(body) = CString::new(message) else {
+        return false;
+    };
+    unsafe { cliAlert(title.as_ptr(), body.as_ptr(), confirm) }
 }
 pub fn stop() {
     unsafe { stopHost() }
