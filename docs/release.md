@@ -36,7 +36,7 @@ git push origin refs/tags/v0.2.0-rc.1
 
 ## Publication and recovery
 
-The tag workflow checks the exact tag, default branch ancestry, SemVer and manifest equality. Two native jobs run the locked app checks, package and smoke-test their extracted ZIPs: `macos-15` for arm64 and `macos-15-intel` for x86_64. Both must pass. The Ubuntu publishing job alone has contents write. It verifies both archive sets separately, then assembles two ZIPs, one architecture-selecting retto.rb and a combined SHA256SUMS. It checks the remote tag against HEAD, stages a draft, verifies uploaded GitHub SHA-256 digests and only then publishes. Prereleases are not latest. The Actions transfer artifact is replaceable on a full rerun; GitHub Release assets are never overwritten.
+The tag workflow checks the exact tag, default branch ancestry, SemVer and manifest equality. Two native jobs run the locked app checks, package and smoke-test their extracted ZIPs: `macos-26` for arm64 and `macos-15-intel` for x86_64. Both must pass. The Ubuntu publishing job alone has contents write. It verifies both archive sets separately, then assembles two ZIPs, one architecture-selecting retto.rb and a combined SHA256SUMS. It checks the remote tag against HEAD, stages a draft, verifies uploaded GitHub SHA-256 digests and only then publishes. Prereleases are not latest. The Actions transfer artifact is replaceable on a full rerun; GitHub Release assets are never overwritten.
 
 Inspect the workflow summary and the Releases tab. With gh authenticated for the intended repository, for example:
 
@@ -49,7 +49,7 @@ gh release download v0.1.0 --dir target/inspection
 
 Confirm the expected commit, asset names, stable/prerelease state, release notes and launch on supported hardware. Use a fresh inspection directory per download. Local checks do not verify GitHub permissions, Gatekeeper acceptance or deployment.
 
-- Before publishing, retry transient runner failures on the same commit. For an interrupted upload, rerun only the failed job so it reuses the exact archive. Matching draft assets are reused.
+- Before publishing, retry transient runner failures on the same commit. If the runner image must change, first confirm the old run has stopped and no release or draft exists. Run the updated Release workflow from the default branch with the existing tag (for example, `gh workflow run release.yml --ref main -f tag=v0.1.0`). The tag must match the default branch version. The resolver pins the tagged commit for both native builds and publication; it never moves the tag. For an interrupted upload, rerun only the failed job so it reuses the exact archive. Matching draft assets are reused.
 - A stale, mismatched or partial draft asset stops publication. Inspect it. Only with authorization remove the failed draft (never its tag), then retry if the commit is sound. Don't replace public assets.
 - If publication might have succeeded, inspect first. A published release is immutable by policy. For faulty code, ship a new patch or prerelease version through review. Never move or delete a pushed tag.
 - A Pages failure is independent. Check Pages source and environment branch policy and rerun the failed deploy after correction.
