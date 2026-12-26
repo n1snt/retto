@@ -18,6 +18,7 @@ PAGES = {
     "README.md": ("index", "Start"),
     "docs/configuration.md": ("configuration", "Configuration"),
     "docs/actions.md": ("actions", "Actions & CLI"),
+    "docs/performance.md": ("performance", "Performance"),
     "docs/architecture.md": ("architecture", "Architecture"),
     "CONTRIBUTING.md": ("contributing", "Development"),
     "docs/release.md": ("release", "Release guide"),

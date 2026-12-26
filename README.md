@@ -2,6 +2,8 @@
 
 Keyboard-first window tiling for macOS. Move one focused window with a shortcut, repeat to change its size, or interrupt the spring mid-flight. No mouse zones or automatic rearrangement.
 
+[Documentation](https://n1snt.github.io/retto/) · [Configuration](docs/configuration.md) · [Performance](docs/performance.md)
+
 ## Start here
 
 macOS 14 or newer. For source builds, install Xcode or Command Line Tools and [rustup](https://rustup.rs/). The repository pins Rust. From this checkout:
@@ -52,6 +54,18 @@ preset = "smooth"
 ```
 
 See [all settings](docs/configuration.md), [actions and commands](docs/actions.md), [architecture](docs/architecture.md), [verification](docs/acceptance.md), [changes](CHANGELOG.md) and the [release guide](docs/release.md).
+
+## Performance on ProMotion
+
+Retto requests the display’s native refresh rate during motion and stops requesting frames at rest. On a 120 Hz MacBook Pro with an M1 Pro, **210 ms ease-in-out finished in 228 ms** from CLI launch to the last observed window change. That was 37% less time than the first custom spring below.
+
+| Animation | Median finish | Retto CPU: move / resize |
+| --- | ---: | ---: |
+| Custom spring A | 361 ms | 2.6% / 2.1% |
+| Custom spring B | 301 ms | 2.1% / 1.8% |
+| Ease-in-out, 210 ms | 228 ms | 1.5% / 1.0% |
+
+These are measurements from one AppKit test window, not guarantees or results for the default `snappy` preset. CPU percentages are fractions of one core averaged over repeated commands. [See the test method, GPU measurements and exact settings](docs/performance.md).
 
 ## Troubleshooting
 

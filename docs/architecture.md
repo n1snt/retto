@@ -30,7 +30,7 @@ native/
 tests/cli.rs              process-level CLI tests
 scripts/                  size, site/style, requirements, icon, package/smoke,
                           version, publish and delivery tests
-docs/                     configuration, actions, architecture, acceptance, release
+docs/                     configuration, actions, performance, architecture, acceptance, release
 Makefile                  local and CI commands
 README.md, CONTRIBUTING.md, CHANGELOG.md, LICENSE
 ```
