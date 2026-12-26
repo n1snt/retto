@@ -8,7 +8,7 @@ install:
 	cargo fetch --locked
 	python3 -m venv .venv
 	$(PY) -m pip install --disable-pip-version-check --require-hashes -r scripts/requirements.txt
-	@command -v actionlint >/dev/null || GOBIN="$(CURDIR)/target/tools" go install github.com/rhysd/actionlint/cmd/actionlint@v1.7.12
+	bash scripts/actionlint.sh
 
 dev:
 	cargo run --locked

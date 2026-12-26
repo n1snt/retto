@@ -1,13 +1,13 @@
 # Development
 
-Use a Mac with macOS 14+, Apple development tools (clang, Swift, iconutil, codesign), rustup, Make, Python 3.9+ with venv, and actionlint 1.7.12 or Go 1.25+ to install it locally. No account, signing identity or Accessibility grant is required for automated checks. A GUI login session is needed for AppKit.
+Use a Mac with macOS 14+, Apple development tools (clang, Swift, iconutil, codesign), rustup, Make, curl and Python 3.9+ with venv. No account, signing identity or Accessibility grant is required for automated checks. A GUI login session is needed for AppKit.
 
 ```sh
 make install
 make verify
 ```
 
-Install fetches locked crates, provisions the Python venv with hash-locked docs dependencies and obtains actionlint if missing. Cargo reads rust-toolchain.toml. To start from scratch run `make clean` first, which removes target and .venv. Don't run cleanup while using the built app.
+Install fetches locked crates, provisions the Python venv with hash-locked docs dependencies and downloads and checksum-verifies actionlint 1.7.12 under target/tools. Cargo reads rust-toolchain.toml. To start from scratch run `make clean` first, which removes target and .venv. Don't run cleanup while using the built app.
 
 | Task | Command |
 | --- | --- |
