@@ -9,4 +9,6 @@ Use these Pi project skills:
 - [code-quality](.pi/skills/code-quality/SKILL.md) — implementation, review and verification.
 - [folder-structure](.pi/skills/folder-structure/SKILL.md) — module boundaries and size review.
 
+Follow the **Writing commits** rules in [CONTRIBUTING.md](CONTRIBUTING.md). Use one focused change per commit, inspect the staged diff, and report verification honestly.
+
 Read git status before edits. Keep unrelated work. Update corresponding checks in [acceptance](docs/acceptance.md). Run `make install && make verify`; distinguish automated evidence from live macOS or GitHub checks. Don't tag, push, publish or change remote settings without explicit authorization. Follow the [runbook](docs/release.md).
