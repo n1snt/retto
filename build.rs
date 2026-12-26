@@ -2,7 +2,7 @@ use std::{env, path::PathBuf, process::Command};
 fn main() {
     println!("cargo:rerun-if-changed=native");
     let out = PathBuf::from(env::var_os("OUT_DIR").expect("Cargo OUT_DIR"));
-    for module in ["host", "window"] {
+    for module in ["host", "window", "clock"] {
         let obj = out.join(format!("{module}.o"));
         let status = Command::new("xcrun")
             .args([
@@ -26,7 +26,7 @@ fn main() {
     }
     let status = Command::new("xcrun")
         .current_dir(&out)
-        .args(["ar", "rcs", "libhost.a", "host.o", "window.o"])
+        .args(["ar", "rcs", "libhost.a", "host.o", "window.o", "clock.o"])
         .status()
         .expect("ar");
     assert!(status.success(), "native archive failed");
@@ -34,6 +34,7 @@ fn main() {
     println!("cargo:rustc-link-lib=static=host");
     for framework in [
         "AppKit",
+        "QuartzCore",
         "Carbon",
         "ApplicationServices",
         "ServiceManagement",

@@ -11,6 +11,14 @@ pub struct Frame {
     pub h: f64,
 }
 impl Frame {
+    pub fn changes(self, previous: Self, last: bool) -> (bool, bool) {
+        // AX receives whole points. Always reconcile both dimensions at rest.
+        let resize =
+            last || self.w.round() != previous.w.round() || self.h.round() != previous.h.round();
+        let reposition =
+            last || self.x.round() != previous.x.round() || self.y.round() != previous.y.round();
+        (resize, reposition)
+    }
     pub fn close(self, r: Self) -> bool {
         [self.x - r.x, self.y - r.y, self.w - r.w, self.h - r.h]
             .iter()

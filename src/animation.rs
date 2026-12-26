@@ -99,7 +99,7 @@ pub struct Motion {
     from: Frame,
     target: Frame,
     pub velocity: Frame,
-    current: Frame,
+    pub current: Frame,
     elapsed: f64,
     settings: Animation,
 }

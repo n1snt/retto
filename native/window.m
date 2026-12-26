@@ -56,14 +56,17 @@ static AXError setValue(AXUIElementRef win, CFStringRef key, AXValueType type, c
     return result;
 }
 
-int32_t applyFrame(AXUIElementRef win, Frame frame, bool final) {
+int32_t applyFrame(AXUIElementRef win, Frame frame, bool resize, bool reposition, bool final) {
     CGSize size = CGSizeMake(round(frame.w), round(frame.h));
     CGPoint pos = CGPointMake(round(frame.x), round(frame.y));
     // Reapply size on the destination screen after crossing monitors.
-    AXError resize = setValue(win, kAXSizeAttribute, kAXValueCGSizeType, &size);
-    AXError move = setValue(win, kAXPositionAttribute, kAXValueCGPointType, &pos);
-    if (move) return move;
-    return final ? setValue(win, kAXSizeAttribute, kAXValueCGSizeType, &size) : resize;
+    AXError result = kAXErrorSuccess;
+    if (resize) result = setValue(win, kAXSizeAttribute, kAXValueCGSizeType, &size);
+    if (reposition) {
+        AXError move = setValue(win, kAXPositionAttribute, kAXValueCGPointType, &pos);
+        if (move) return move;
+    }
+    return final ? setValue(win, kAXSizeAttribute, kAXValueCGSizeType, &size) : result;
 }
 
 void raiseWindow(AXUIElementRef win) {

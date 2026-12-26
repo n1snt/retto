@@ -24,7 +24,8 @@ src/
   tests.rs                deterministic rule tests
 native/
   bridge.h                C-compatible frames, shortcuts and callback declarations
-  host.m                  AppKit, Carbon, menu, login, timer and filesystem events
+  host.m                  AppKit, Carbon, menu, login and filesystem events
+  clock.m                 screen-synchronized animation callbacks
   window.m                Accessibility and visible screen coordinates
 tests/cli.rs              process-level CLI tests
 scripts/                  size, site/style, requirements, icon, package/smoke,
@@ -40,7 +41,7 @@ Generated artifacts go under target, never in source. The bundle includes both R
 
 The CLI selects an offline operation or sends a bounded local command through a user-private Unix socket. The listener holds an exclusive file lock and waits synchronously while AppKit handles each request. The main run loop owns hotkeys, AX elements and window histories. Only the worker calls the synchronous main-queue handoff. Do not block the main thread waiting on that worker.
 
-Registration acquires new shortcuts before releasing unused ones. Unsupported or duplicate keys fail validation; registration conflicts leave the previous bindings intact. Vnode notifications cover in-place edits and atomic saves. No idle window polling. System activation notifications handle exclusions. A timer exists only while motion is active.
+Registration acquires new shortcuts before releasing unused ones. Unsupported or duplicate keys fail validation; registration conflicts leave the previous bindings intact. Vnode notifications cover in-place edits and atomic saves. No idle window polling. System activation notifications handle exclusions. A CADisplayLink runs only during motion. It follows the most recently targeted display and is recreated on screen changes. Intermediate frames write only changed whole-point AX attributes; the last update reconciles both position and size.
 
 The runtime calls windows, which combines native snapshots with deterministic layout and animation rules. Keep framework calls in mac.rs and native/, not the math. Configuration resolves IDs and ratios into concrete layouts before calling pure placement math. Neither layout nor animation imports configuration. The synchronous IPC handoff lives in ipc.rs. Avoid cross-feature cycles. Carbon key positions use physical ANSI codes, not text input. AX uses top-left global coordinates; window.m flips AppKit's vertical axis relative to the primary screen. Window equality uses CFEqual, not process IDs.
 

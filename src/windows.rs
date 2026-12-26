@@ -54,9 +54,10 @@ impl Windows {
         for e in &mut self.0 {
             if let Some(m) = &mut e.motion {
                 let now = Instant::now();
+                let previous = m.current;
                 let (frame, last) = m.step((now - e.time).as_secs_f64());
                 e.time = now;
-                match e.window.apply(frame, last) {
+                match e.window.apply(previous, frame, last) {
                     Err(err) => {
                         eprintln!("{err}");
                         e.motion = None;
@@ -108,7 +109,7 @@ impl Entry {
         } else {
             a.frame(c, &s.name, s.area, frame, idx)?
         };
-        self.move_to(frame, target, c)?;
+        self.move_to(frame, target, c, s.id)?;
         if transfer && c.behavior.follow_window_to_display {
             self.window.raise();
         }
@@ -118,19 +119,25 @@ impl Entry {
         }
         Ok(())
     }
-    fn move_to(&mut self, from: Frame, target: Frame, c: &Config) -> Result<(), String> {
+    fn move_to(
+        &mut self,
+        from: Frame,
+        target: Frame,
+        c: &Config,
+        display: u32,
+    ) -> Result<(), String> {
         let settings = c.animation;
         if !settings.enabled
             || (settings.respect_reduce_motion && mac::reduce_motion())
             || from.close(target)
+            || !mac::clock(display)
         {
-            self.window.apply(target, true)?;
+            self.window.apply(from, target, true)?;
             self.motion = None;
         } else {
             let velocity = self.motion.as_ref().map(|m| m.velocity).unwrap_or_default();
             self.motion = Some(Motion::new(from, target, velocity, settings));
             self.time = Instant::now();
-            mac::clock();
         }
         Ok(())
     }

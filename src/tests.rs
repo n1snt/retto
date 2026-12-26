@@ -208,6 +208,25 @@ fn display_transfer() {
     assert_eq!(SCREEN.transfer(SCREEN, to), to);
 }
 #[test]
+fn only_changed_attributes_are_written_until_settled() {
+    let from = Frame {
+        x: 20.,
+        y: 10.,
+        w: 600.,
+        h: 450.,
+    };
+    assert_eq!(
+        Frame { x: 20.4, ..from }.changes(from, false),
+        (false, false)
+    );
+    assert_eq!(Frame { x: 21., ..from }.changes(from, false), (false, true));
+    assert_eq!(
+        Frame { h: 449., ..from }.changes(from, false),
+        (true, false)
+    );
+    assert_eq!(from.changes(from, true), (true, true));
+}
+#[test]
 fn spring_retargets_and_settles() {
     for preset in ["snappy", "bouncy", "smooth", "custom"] {
         let settings = config(&format!("[animation.spring]\npreset='{preset}'")).animation;

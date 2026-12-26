@@ -7,7 +7,6 @@ static NSMutableDictionary<NSData *, NSValue *> *registered;
 static NSArray<NSData *> *order;
 static uint32_t serial;
 static NSMutableDictionary<NSNumber *, NSData *> *hotIDs;
-static NSTimer *clockTimer;
 static NSStatusItem *icon;
 static dispatch_source_t source;
 static dispatch_source_t fileSource;
@@ -63,17 +62,6 @@ size_t hotkeys(const Shortcut *items, size_t count) {
     return 0;
 }
 
-void startClock(void) {
-    if (clockTimer) return;
-    clockTimer = [NSTimer timerWithTimeInterval:1.0/60 repeats:YES block:^(NSTimer *timer) {
-        if (!retto_tick()) {
-            [timer invalidate];
-            clockTimer = nil;
-        }
-    }];
-    [NSRunLoop.mainRunLoop addTimer:clockTimer forMode:NSRunLoopCommonModes];
-}
-
 void onMain(void *request) {
     dispatch_sync(dispatch_get_main_queue(), ^{ retto_request(request); });
 }
@@ -85,6 +73,10 @@ void stopHost(void) {
 @interface RettoDelegate : NSObject <NSApplicationDelegate>
 @end
 @implementation RettoDelegate
+- (void)applicationDidChangeScreenParameters:(NSNotification *)notification {
+    (void)notification;
+    refreshClockDisplay();
+}
 - (void)activate:(NSNotification *)notification {
     (void)notification;
     retto_activate(NSWorkspace.sharedWorkspace.frontmostApplication.bundleIdentifier.UTF8String);

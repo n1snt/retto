@@ -10,13 +10,13 @@ unsafe extern "C" {
     fn trusted(ask: bool) -> bool;
     fn focused() -> Handle;
     fn readFrame(win: Handle, frame: &mut Frame) -> bool;
-    fn applyFrame(win: Handle, frame: Frame, last: bool) -> i32;
+    fn applyFrame(win: Handle, frame: Frame, resize: bool, reposition: bool, last: bool) -> i32;
     fn raiseWindow(win: Handle);
     fn CFRelease(win: Handle);
     fn CFEqual(a: Handle, b: Handle) -> u8;
     fn screenInfo(index: usize, frame: &mut Frame, number: &mut u32) -> *const c_char;
     fn reduced() -> bool;
-    fn startClock();
+    fn startClock(display: u32) -> bool;
     fn hotkeys(keys: *const Shortcut, len: usize) -> usize;
     fn runHost(path: *const c_char) -> i32;
     fn stopHost();
@@ -53,8 +53,12 @@ impl Window {
             .then_some(frame)
             .ok_or_else(|| "could not read window bounds".into())
     }
-    pub fn apply(&self, frame: Frame, last: bool) -> Result<(), String> {
-        let code = unsafe { applyFrame(self.0.as_ptr(), frame, last) };
+    pub fn apply(&self, previous: Frame, frame: Frame, last: bool) -> Result<(), String> {
+        let (resize, reposition) = frame.changes(previous, last);
+        if !resize && !reposition {
+            return Ok(());
+        }
+        let code = unsafe { applyFrame(self.0.as_ptr(), frame, resize, reposition, last) };
         if code != 0 {
             return Err(format!("macOS refused window frame (AX {code})"));
         }
@@ -92,8 +96,8 @@ pub fn access(prompt: bool) -> bool {
 pub fn reduce_motion() -> bool {
     unsafe { reduced() }
 }
-pub fn clock() {
-    unsafe { startClock() }
+pub fn clock(display: u32) -> bool {
+    unsafe { startClock(display) }
 }
 pub fn stop() {
     unsafe { stopHost() }

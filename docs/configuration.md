@@ -88,7 +88,7 @@ damping = 40
 mass = 1
 ```
 
-Change type to `"easing"` for fixed timing. Spring commands retarget from the observed frame and carry current velocity. The timer aims at 60 Hz only while moving. macOS or the destination app may delay or constrain updates. Springs settle at the exact target or stop after five seconds.
+Change type to `"easing"` for fixed timing. Spring commands retarget from the observed frame and carry current velocity. Retto synchronizes animation with the source display and requests its maximum refresh rate, including 120 Hz on supported ProMotion displays. No FPS setting is required. macOS or the destination app may delay or constrain updates. Springs settle at the exact target or stop after five seconds.
 
 ## Shortcuts, exclusions and layouts
 
