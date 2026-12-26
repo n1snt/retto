@@ -1,0 +1,90 @@
+name: Pages
+on:
+  pull_request:
+    paths: &inputs
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+      - 'rust-toolchain.toml'
+      - '.cargo/**'
+      - 'build.rs'
+      - 'Makefile'
+      - 'config.toml'
+      - 'LICENSE'
+      - 'site/**'
+      - 'examples/site.rs'
+      - 'src/lib.rs'
+      - 'src/config.rs'
+      - 'src/keys.rs'
+      - 'src/layout.rs'
+      - 'src/animation.rs'
+      - 'src/validator.rs'
+      - 'src/tests.rs'
+      - 'docs/actions.md'
+      - 'docs/configuration.md'
+      - 'scripts/site.py'
+      - 'scripts/size.py'
+      - 'scripts/test-validator.mjs'
+      - 'scripts/requirements.txt'
+      - '.github/workflows/pages.yml'
+  push:
+    branches: ['**']
+    paths: *inputs
+permissions: {}
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    if: github.event_name == 'pull_request' || github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24.14.1'
+          package-manager-cache: false
+      - run: make install-site
+      - run: python3 scripts/size.py
+      - run: cargo clippy --locked --lib --examples -- -D warnings
+      - run: cargo test --locked --lib
+      - run: make docs
+      - if: github.event_name == 'push' && (!github.event.repository.private || vars.RETTO_PAGES == 'true')
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: target/site/retto
+  pages:
+    needs: build
+    if: >-
+      github.event_name == 'push' && github.ref_name == github.event.repository.default_branch &&
+      (!github.event.repository.private || vars.RETTO_PAGES == 'true')
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Check Pages source
+        id: source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if mode=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .build_type 2>error.log); then
+            echo "mode=$mode" >> "$GITHUB_OUTPUT"
+          elif ! grep -q 'HTTP 404' error.log; then
+            echo "::error::Cannot read Pages settings"
+            exit 1
+          fi
+          if [[ "${mode:-}" != workflow ]]; then
+            echo "::notice::Pages not configured. Select GitHub Actions under Settings > Pages."
+          fi
+      - if: steps.source.outputs.mode == 'workflow'
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+      - id: deployment
+        if: steps.source.outputs.mode == 'workflow'
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

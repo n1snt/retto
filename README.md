@@ -20,7 +20,7 @@ Median times from CLI launch to observed window changes, 16 actions per profile 
 
 ## Get started
 
-1. Get a macOS ZIP from [Releases](https://github.com/n1snt/retto/releases) when available, or [build from source](#build-from-source). Release builds target Apple Silicon and aren't notarized.
+1. Get a macOS ZIP from [Releases](https://github.com/n1snt/retto/releases) when available, or [build from source](#build-from-source). Choose `arm64` for Apple Silicon or `x86_64` for Intel. Builds aren't notarized.
 2. Move **Retto.app** to Applications. Quit other window managers using the same shortcuts, then open Retto.
 3. Allow Retto in **System Settings → Privacy & Security → Accessibility**. Installing the terminal command is optional.
 

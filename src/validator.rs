@@ -1,8 +1,5 @@
 //! Browser entry point. Only the config parser and its domain types are linked.
-pub mod animation;
-pub mod config;
-pub mod keys;
-pub mod layout;
+use retto::config;
 
 use std::cell::RefCell;
 

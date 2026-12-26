@@ -5,17 +5,23 @@ import re
 
 
 def recipe(version, arch, digest, url):
+    if arch:
+        checks = f'sha256 "{digest}"'
+        requirement = f"depends_on arch: :{arch}\n  "
+    else:
+        checks = ('arch arm: "arm64", intel: "x86_64"\n  '
+                  f'sha256 arm: "{digest["arm64"]}", intel: "{digest["x86_64"]}"')
+        requirement = ""
     return f'''cask "retto" do
   version "{version}"
-  sha256 "{digest}"
+  {checks}
 
   url "{url}"
   name "Retto"
   desc "Keyboard-driven window tiling with configurable gaps and animations"
   homepage "https://github.com/n1snt/retto"
 
-  depends_on arch: :{arch}
-  depends_on macos: :sonoma
+  {requirement}depends_on macos: :sonoma
 
   app "Retto.app"
   binary "#{{appdir}}/Retto.app/Contents/MacOS/retto"
@@ -27,7 +33,8 @@ def release_recipe(version, arch, digest):
     repo = os.environ.get("GITHUB_REPOSITORY", "n1snt/retto")
     if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repo):
         raise ValueError("Invalid GitHub repository")
-    url = f"https://github.com/{repo}/releases/download/v#{{version}}/Retto-#{{version}}-macOS-{arch}.zip"
+    suffix = arch or "#{arch}"
+    url = f"https://github.com/{repo}/releases/download/v#{{version}}/Retto-#{{version}}-macOS-{suffix}.zip"
     return recipe(version, arch, digest, url)
 
 

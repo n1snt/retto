@@ -1,10 +1,9 @@
 """Only run in the release workflow after verifying the exact tag."""
-import hashlib
 import json
 import os
 from pathlib import Path
 import subprocess
-from cask import release_recipe
+from assemble import verify_package
 
 
 def gh(*args):
@@ -37,24 +36,11 @@ def notes(tag):
         raise ValueError("Empty changelog entry")
     return body + """
 
-macOS 14+, Apple Silicon. Verify with `shasum -a 256 -c SHA256SUMS`.
+macOS 14+, Apple Silicon (arm64) and Intel (x86_64). Download both ZIPs and
+retto.rb to verify the full set with `shasum -a 256 -c SHA256SUMS`.
 The optional retto.rb cask links the CLI when installed via a tap.
 The app is ad-hoc signed, not notarized. See README for installation,
 Accessibility permissions and source builds. Source available under MITNC-1.1."""
-
-
-def verify_package(dist, tag):
-    archive = f"Retto-{tag[1:]}-macOS-arm64.zip"
-    names = {archive, "retto.rb", "SHA256SUMS"}
-    if {p.name for p in dist.iterdir()} != names:
-        raise ValueError("Unexpected artifact set")
-    sha = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in dist.iterdir()}
-    if (dist / "retto.rb").read_text() != release_recipe(tag[1:], "arm64", sha[archive]):
-        raise ValueError("Cask does not match release archive")
-    sums = "".join(f"{sha[name]}  {name}\n" for name in (archive, "retto.rb"))
-    if (dist / "SHA256SUMS").read_text() != sums:
-        raise ValueError("Checksum mismatch")
-    return sha
 
 
 def publish(tag):

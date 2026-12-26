@@ -1,17 +1,12 @@
-mod animation;
 mod cli_install;
-mod config;
 mod ipc;
-mod keys;
-mod layout;
 mod mac;
 mod runtime;
-#[cfg(test)]
-mod tests;
 mod windows;
 
 use config::Config;
 use layout::{Action, Frame, Tile};
+use retto::{animation, config, keys, layout};
 use std::{
     env, fs,
     io::Write,
@@ -42,7 +37,9 @@ fn run(args: &[&str]) -> Result<(), Box<dyn std::error::Error>> {
     match args {
         ["--version"] => println!("retto {}", env!("CARGO_PKG_VERSION")),
         ["--help" | "-h"] => println!("{HELP}"),
-        ["schema"] => println!("{}", schema()?),
+        [command @ ("schema" | "check" | "list-bindings")] => {
+            retto::config_command(command, &path)?
+        }
         ["install-cli"] | ["install-cli", _] => {
             println!("{}", cli_install::install(args.get(1).map(Path::new))?);
         }
@@ -68,47 +65,14 @@ fn run(args: &[&str]) -> Result<(), Box<dyn std::error::Error>> {
     }
     Ok(())
 }
-fn schema() -> Result<String, serde_json::Error> {
-    let mut value = serde_json::to_value(schemars::schema_for!(Config))?;
-    if let Some(defs) = value["$defs"].as_object_mut() {
-        for s in defs.values_mut() {
-            if let Some(o) = s.as_object_mut() {
-                o.remove("required");
-            }
-        }
-        for name in ["Display", "Layout"] {
-            let fields = defs[name]["properties"]
-                .as_object()
-                .map(|o| o.keys().cloned().collect::<Vec<_>>());
-            defs[name]["required"] = serde_json::json!(fields);
-        }
-    }
-    if let Some(o) = value.as_object_mut() {
-        o.remove("required");
-    }
-    value["properties"]["keybindings"]["additionalProperties"] = serde_json::json!({
-        "anyOf":[{"enum":Tile::VARIANTS},{"type":"string","pattern":"^layout:[a-zA-Z0-9_-]+$"}]
-    });
-    serde_json::to_string_pretty(&value)
-}
 fn offline(args: &[&str], path: &Path, state: &Path) -> Result<(), Box<dyn std::error::Error>> {
     let c = Config::load(path)?;
     match args {
-        ["check"] => println!(
-            "valid: {}{}",
-            path.display(),
-            if path.exists() { "" } else { " (defaults)" }
-        ),
         ["config"] => print!("{}", toml::to_string_pretty(&c)?),
         ["list-actions"] => {
             println!("{}", Tile::VARIANTS.join("\n"));
             for name in c.layouts.keys() {
                 println!("layout:{name}");
-            }
-        }
-        ["list-bindings"] => {
-            for (k, v) in c.keybindings {
-                println!("{k} = {v}");
             }
         }
         ["doctor"] => {

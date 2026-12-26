@@ -9,6 +9,8 @@ make verify
 
 Install adds the wasm32-unknown-unknown target for the docs validator, fetches locked crates, provisions the Python venv with hash-locked docs dependencies and downloads and checksum-verifies actionlint 1.7.12 under target/tools. Cargo reads rust-toolchain.toml. To start from scratch run `make clean` first, which removes target and .venv. Don't run cleanup while using the built app.
 
+For website work on Linux, use rustup, Make, Python with venv and Node.js. Run `make install-site && make docs`. This builds the portable config commands and WebAssembly validator, not the macOS host. App-only CI uses `make install-app && make verify-app` without Node or WebAssembly.
+
 | Task | Command |
 | --- | --- |
 | Run from source | make dev |

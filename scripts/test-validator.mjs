@@ -32,7 +32,7 @@ try {
   await mkdir(dir, { recursive: true });
   for (const [input, valid] of cases) {
     await writeFile(join(dir, "config.toml"), input);
-    const cli = spawnSync("target/release/retto", ["check"], { env: { HOME: home }, encoding: "utf8" });
+    const cli = spawnSync(process.argv[2] ?? "target/release/examples/site", ["check"], { env: { HOME: home }, encoding: "utf8" });
     const error = check(input);
     assert.equal(error === "", valid, input);
     assert.equal(cli.status, valid ? 0 : 1, input);

@@ -13,7 +13,8 @@ rust-toolchain.toml       compiler, formatter and Clippy pin
 build.rs                  clang, archive and framework linkage
 config.toml               embedded defaults and user template
 src/
-  main.rs                 argument routing, file operations and schema export
+  main.rs                 macOS argument routing and file operations
+  lib.rs                  portable rules, schema, binding list and config check
   validator.rs            WebAssembly entry point for the same config parser
   cli_install.rs          consent, destination choice and safe CLI symlinks
   config.rs, keys.rs      parsing, validation, gap precedence, Carbon key encoding
@@ -29,10 +30,11 @@ native/
   host.m                  AppKit, Carbon, consent alerts, menu, login and filesystem events
   clock.m                 screen-synchronized animation callbacks
   window.m                Accessibility and visible screen coordinates
+examples/site.rs          portable CLI for the Linux site build
 tests/cli.rs              process-level CLI tests
 site/                     public page templates, styles, preview and local checker
 scripts/                  size, site generator, requirements, icon, package/smoke,
-                          cask generation, version, publish and delivery tests
+                          cask generation, version, assembly, publish and delivery tests
 docs/                     configuration, actions, performance, architecture, acceptance, release
 Makefile                  local and CI commands
 README.md, CONTRIBUTING.md, CHANGELOG.md, LICENSE
@@ -40,7 +42,7 @@ README.md, CONTRIBUTING.md, CHANGELOG.md, LICENSE
 
 Generated artifacts go under target, never in source. The bundle includes both Retto’s license and third-party dependency notices. The public site has Home, Config and Downloads pages plus a GitHub link. The Config reference renders docs/configuration.md and docs/actions.md. Keep contributor and release material in the repository.
 
-The validator compiles the native Rust config and layout modules as a WebAssembly example, without AppKit or a second parser. The browser passes UTF-8 through one fixed 64 KiB buffer and reads diagnostics as text. No file contents are submitted. scripts/test-validator.mjs checks the built module against the CLI in a temporary home.
+The validator compiles the native Rust config and layout modules as a WebAssembly example, without AppKit or a second parser. The browser passes UTF-8 through one fixed 64 KiB buffer and reads diagnostics as text. No file contents are submitted. The site helper and the app use the same Rust config commands. scripts/test-validator.mjs compares the built module with the portable helper on Ubuntu and also with the macOS CLI in make verify. Both use a temporary home.
 
 ## Boundaries
 

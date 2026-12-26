@@ -4,7 +4,8 @@ import tempfile
 import unittest
 
 from cask import write_casks
-from publish import notes, verify_assets, verify_package
+from assemble import ARCHES, archive, assemble, verify_package
+from publish import notes, verify_assets
 from version import version
 
 
@@ -35,10 +36,39 @@ class Draft(unittest.TestCase):
             self.assertIn(archive.resolve().as_uri(), local.read_text())
             self.assertIn("/releases/download/v#{version}/", release.read_text())
             self.assertNotIn("file://", release.read_text())
-            self.assertIn("retto.rb", verify_package(dist, "v1.2.3"))
+            self.assertIn("retto.rb", verify_package(dist, "v1.2.3", "arm64"))
             release.write_bytes(local.read_bytes())
             with self.assertRaisesRegex(ValueError, "Cask"):
-                verify_package(dist, "v1.2.3")
+                verify_package(dist, "v1.2.3", "arm64")
+
+    def test_combined_release_requires_both_verified_builds(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            tag = "v1.2.3-rc.1"
+            dist = root / "dist"
+            for arch in ARCHES:
+                source = root / f"release-42-{arch}"
+                source.mkdir()
+                path = source / archive(tag, arch)
+                path.write_bytes(arch.encode())
+                write_casks(path, tag[1:], arch, source.parent / "local")
+            sums = source / "SHA256SUMS"
+            original = sums.read_bytes()
+            sums.write_text("wrong")
+            with self.assertRaisesRegex(ValueError, "Checksum"):
+                assemble(root, dist, tag, "42")
+            self.assertFalse(dist.exists())
+            sums.write_bytes(original)
+            assemble(root, dist, tag, "42")
+            self.assertEqual(len(verify_package(dist, tag)), 4)
+            cask = (dist / "retto.rb").read_text()
+            self.assertIn('arch arm: "arm64", intel: "x86_64"', cask)
+            self.assertIn('macOS-#{arch}.zip', cask)
+            for arch in ARCHES:
+                self.assertIn(hashlib.sha256(arch.encode()).hexdigest(), cask)
+            (dist / archive(tag, "arm64")).unlink()
+            with self.assertRaisesRegex(ValueError, "artifact set"):
+                verify_package(dist, tag)
 
     def test_release_notes(self):
         self.assertIn("SHA256SUMS", notes("v" + version()))

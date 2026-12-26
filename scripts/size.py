@@ -3,7 +3,7 @@ from pathlib import Path
 # Any exception must name the file here and explain why in docs/architecture.md.
 exceptions = {}
 sources = [Path("build.rs"), Path("Makefile")]
-for folder in ["src", "native", "scripts", "site", ".github/workflows"]:
+for folder in ["src", "examples", "native", "scripts", "site", ".github/workflows"]:
     sources.extend(p for p in Path(folder).rglob("*")
                    if p.suffix in {".rs", ".py", ".swift", ".m", ".h", ".yml", ".css", ".sh", ".js", ".html", ".mjs"})
 failed = []

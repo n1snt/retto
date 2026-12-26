@@ -1,6 +1,6 @@
 use std::{env, path::PathBuf, process::Command};
 fn main() {
-    if env::var("CARGO_CFG_TARGET_ARCH").as_deref() == Ok("wasm32") {
+    if env::var("CARGO_CFG_TARGET_OS").as_deref() != Ok("macos") {
         return;
     }
     println!("cargo:rerun-if-changed=native");

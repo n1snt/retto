@@ -39,7 +39,7 @@ def reference():
 
 
 def shortcuts():
-    bindings = subprocess.check_output(["target/release/retto", "list-bindings"],
+    bindings = subprocess.check_output(["target/release/examples/site", "list-bindings"],
                                        env=dict(os.environ, HOME=str(OUT.resolve())), text=True)
     keys = {}
     for binding in bindings.splitlines():
@@ -134,7 +134,7 @@ if __name__ == "__main__":
                      "site/icon.svg", "site/preview.js", "site/config.js",
                      "target/wasm32-unknown-unknown/release/examples/validator.wasm"]:
         shutil.copy(filename, OUT)
-    (OUT / "schema.json").write_bytes(subprocess.check_output(["target/release/retto", "schema"]))
+    (OUT / "schema.json").write_bytes(subprocess.check_output(["target/release/examples/site", "schema"]))
     for slug, label in PAGES.items():
         (OUT / f"{slug}.html").write_text(page(slug, label))
     test_site()
