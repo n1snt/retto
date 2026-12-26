@@ -2,8 +2,9 @@
 
 ## 0.1.0
 
-Initial release candidate for local verification. No publication implied.
+First stable release for macOS 14 and newer.
 
+- Retry expansion at the destination when macOS limits resizing at the original position, including with animations off.
 - Keep edge tiles aligned when an app like System Settings enforces a minimum window size.
 - Keyboard-only macOS tiling with ten default shortcuts, repeat cycling, gaps, restore and multi-display actions.
 - Display-synchronized springs and easing, including ProMotion support, with fewer redundant Accessibility updates and support for Reduce Motion.

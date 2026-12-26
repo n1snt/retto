@@ -103,6 +103,32 @@ fn right_cycle_keeps_minimum_width_on_screen() {
 }
 
 #[test]
+fn short_window_gets_room_to_expand_before_final_resize() {
+    let screen = Frame {
+        x: 0.,
+        y: 0.,
+        w: 2056.,
+        h: 1290.,
+    };
+    let c = config("[gaps]\ninner=0\nouter=0\n[animation]\nenabled=false");
+    for tile in [Tile::LeftHalf, Tile::RightHalf] {
+        let action = Action::Standard(tile);
+        let target = action.frame(&c, "", screen, screen, 0).unwrap();
+        let anchor = action.alignment(screen).unwrap();
+        let capped = Frame { h: 742., ..target };
+        let destination = anchor.destination(target, capped);
+        assert_eq!(destination.y, 0.);
+        assert_eq!(destination.h, 1290.);
+        assert_eq!(anchor.fit(target, destination), target);
+        // A genuine fixed height still centers after the retry.
+        assert_eq!(anchor.fit(target, capped).y, 274.);
+        let wide = anchor.destination(target, Frame { w: 1100., ..capped });
+        assert_eq!(wide.y, 0.);
+        assert!(wide.x + wide.w <= screen.w);
+    }
+}
+
+#[test]
 fn constrained_corner_respects_both_edges_and_visible_origin() {
     let action = Action::Standard(Tile::BottomRight);
     let target = action

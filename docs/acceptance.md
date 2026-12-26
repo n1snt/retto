@@ -8,6 +8,7 @@ Use this checklist against a specific commit. A test is evidence for its named b
 | --- | --- |
 | Native macOS 14+ executable, pinned Rust, strict warnings, minimal dependencies | Cargo locked check, Clippy, clang warnings-as-errors, optimized build, signature check and extracted executable |
 | Ten Control–Option bindings, aliases and conflicts | src/tests.rs keymap and invalid_config; packaged CLI lists ten shortcuts. OS conflicts require live check. |
+| Instant expansion from a short window | short_window_gets_room_to_expand_before_final_resize; live: start with a short window away from the top and check full height on the first left or right tile with animations disabled. |
 | Layouts, size changes, margins, thirds, display overrides and split rounding | all_grid_actions_fit, overrides_and_custom, split_odd_width_has_one_gap, rounding_never_doubles_or_loses_a_point |
 | Per-window cycling, interruption, reset and proportional transfers | history_resets_after_manual_move_not_interruption, independent_histories_restore_the_original_not_previous_tile, no_cycle_and_maximize_without_margins and display_transfer. Real window identity and restore require live check. |
 | Spring presets, velocity transfer, easing and final frame | spring_retargets_and_settles, easing_duration and only_changed_attributes_are_written_until_settled. Frame pacing requires a live app. |

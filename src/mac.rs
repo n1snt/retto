@@ -80,8 +80,27 @@ impl Window {
             if resize {
                 self.write(frame, true, false, false)?;
             }
-            let aligned = anchor.fit(frame, self.accepted_size(frame)?);
-            return self.write(aligned, false, true, false);
+            let accepted = self.accepted_size(frame)?;
+            if last && (accepted.w < frame.w.round() || accepted.h < frame.h.round()) {
+                let destination = anchor.destination(frame, accepted);
+                // Move first, then let AX retry the requested size at the new origin.
+                self.write(
+                    Frame {
+                        x: destination.x,
+                        y: destination.y,
+                        ..frame
+                    },
+                    false,
+                    true,
+                    true,
+                )?;
+                let settled = anchor.fit(frame, self.accepted_size(frame)?);
+                if settled.changes(destination, false).1 {
+                    self.write(settled, false, true, false)?;
+                }
+                return Ok(());
+            }
+            return self.write(anchor.fit(frame, accepted), false, true, false);
         }
         self.write(frame, resize, reposition, last)
     }

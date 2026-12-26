@@ -213,6 +213,18 @@ pub struct Alignment {
     dy: f64,
 }
 impl Alignment {
+    // macOS can cap growth at the old origin. Move with enough room for
+    // the requested size, while respecting any larger minimum dimensions.
+    pub fn destination(self, target: Frame, accepted: Frame) -> Frame {
+        self.fit(
+            target,
+            Frame {
+                w: accepted.w.max(target.w),
+                h: accepted.h.max(target.h),
+                ..accepted
+            },
+        )
+    }
     // Keep the requested edge when an app enforces a different size.
     pub fn fit(self, target: Frame, actual: Frame) -> Frame {
         let axis = |origin: f64, delta: f64, anchor: f64, start: f64, available: f64| {
