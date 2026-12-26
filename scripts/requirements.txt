@@ -1,0 +1,2 @@
+mistune==3.2.0 --hash=sha256:febdc629a3c78616b94393c6580551e0e34cc289987ec6c35ed3f4be42d0eee1
+typing-extensions==4.15.0 ; python_version < "3.11" --hash=sha256:f0fa19c6845758ab08074a0cfa8b7aecb71c999ca73d62883bc25cc018c4e548

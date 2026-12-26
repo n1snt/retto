@@ -1,0 +1,120 @@
+use crate::{keys::Shortcut, layout::Frame};
+use std::{
+    ffi::{CStr, CString, c_char, c_void},
+    path::Path,
+    ptr::NonNull,
+};
+
+type Handle = *mut c_void;
+unsafe extern "C" {
+    fn trusted(ask: bool) -> bool;
+    fn focused() -> Handle;
+    fn readFrame(win: Handle, frame: &mut Frame) -> bool;
+    fn applyFrame(win: Handle, frame: Frame, last: bool) -> i32;
+    fn raiseWindow(win: Handle);
+    fn CFRelease(win: Handle);
+    fn CFEqual(a: Handle, b: Handle) -> u8;
+    fn screenInfo(index: usize, frame: &mut Frame, number: &mut u32) -> *const c_char;
+    fn reduced() -> bool;
+    fn startClock();
+    fn hotkeys(keys: *const Shortcut, len: usize) -> usize;
+    fn runHost(path: *const c_char) -> i32;
+    fn stopHost();
+    fn loginItem(enable: bool) -> bool;
+    fn updateMenu(show: bool, pause: bool, reload: bool);
+}
+
+// focused returns one retained AX element. Keep ownership on the AppKit thread.
+pub struct Window(NonNull<c_void>);
+impl Drop for Window {
+    fn drop(&mut self) {
+        unsafe { CFRelease(self.0.as_ptr()) }
+    }
+}
+impl PartialEq for Window {
+    fn eq(&self, other: &Self) -> bool {
+        unsafe { CFEqual(self.0.as_ptr(), other.0.as_ptr()) != 0 }
+    }
+}
+impl Window {
+    pub fn current() -> Result<Self, String> {
+        if !access(false) {
+            return Err(
+                "Allow Retto in System Settings > Privacy & Security > Accessibility".into(),
+            );
+        }
+        NonNull::new(unsafe { focused() })
+            .map(Self)
+            .ok_or_else(|| "focus a resizable standard window outside fullscreen".into())
+    }
+    pub fn frame(&self) -> Result<Frame, String> {
+        let mut frame = Frame::default();
+        unsafe { readFrame(self.0.as_ptr(), &mut frame) }
+            .then_some(frame)
+            .ok_or_else(|| "could not read window bounds".into())
+    }
+    pub fn apply(&self, frame: Frame, last: bool) -> Result<(), String> {
+        let code = unsafe { applyFrame(self.0.as_ptr(), frame, last) };
+        if code != 0 {
+            return Err(format!("macOS refused window frame (AX {code})"));
+        }
+        Ok(())
+    }
+    pub fn raise(&self) {
+        unsafe { raiseWindow(self.0.as_ptr()) }
+    }
+}
+pub struct Screen {
+    pub area: Frame,
+    pub id: u32,
+    pub name: String,
+}
+pub fn screens() -> Vec<Screen> {
+    (0..)
+        .map_while(|i| {
+            let mut area = Frame::default();
+            let mut id = 0;
+            let ptr = unsafe { screenInfo(i, &mut area, &mut id) };
+            if ptr.is_null() {
+                return None;
+            }
+            let name = unsafe { CStr::from_ptr(ptr) }
+                .to_string_lossy()
+                .into_owned();
+            Some(Screen { area, id, name })
+        })
+        .filter(|s| s.area.w > 0. && s.area.h > 0.)
+        .collect()
+}
+pub fn access(prompt: bool) -> bool {
+    unsafe { trusted(prompt) }
+}
+pub fn reduce_motion() -> bool {
+    unsafe { reduced() }
+}
+pub fn clock() {
+    unsafe { startClock() }
+}
+pub fn stop() {
+    unsafe { stopHost() }
+}
+pub fn bind(keys: &[Shortcut]) -> usize {
+    unsafe { hotkeys(keys.as_ptr(), keys.len()) }
+}
+pub fn menu(show: bool, paused: bool, watch: bool) {
+    unsafe { updateMenu(show, paused, watch) }
+}
+pub fn login(enable: bool) -> Result<(), String> {
+    if unsafe { loginItem(enable) } {
+        return Ok(());
+    }
+    Err("login item unavailable: use /Applications/Retto.app and approve Login Items in System Settings".into())
+}
+pub fn run(path: &Path) -> Result<(), String> {
+    let path = CString::new(path.as_os_str().as_encoded_bytes()).map_err(|e| e.to_string())?;
+    match unsafe { runHost(path.as_ptr()) } {
+        0 => Ok(()),
+        1 => Err("cannot register hotkey handler".into()),
+        _ => Err("cannot watch configuration directory".into()),
+    }
+}

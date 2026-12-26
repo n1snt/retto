@@ -1,0 +1,55 @@
+# Releases and GitHub Pages
+
+## One-time repository settings
+
+No remote URL is assumed. Create or select the owner-approved GitHub repository, set its default branch to main and push reviewed code only with authorization. In **Settings → Actions → General**, allow GitHub-owned actions, enable Actions and allow the workflow's explicit job permissions; keep default workflow permissions read-only. Do not enable write tokens for fork PRs. In **Settings → Pages → Build and deployment → Source**, choose **GitHub Actions**. Allow the default branch in **Settings → Environments → github-pages → Deployment branches and tags**. Protect the default branch and restrict creation of v* tags to trusted maintainers. A tag can select workflow code, so tag protections matter.
+
+The CI verification job runs for PRs and default-branch pushes. Only a verified default-branch push can upload and deploy the site. The deployment environment reports the actual URL. This is a native application: Pages hosts docs, not the macOS runtime. Links work at repository subpaths. No PAT, registry credentials, CNAME or external hosting is required.
+
+## Prepare a version
+
+Cargo.toml package.version is authoritative. Patch for compatible fixes, minor for compatible functionality, major for incompatible changes. During 0.x explicitly call out incompatible changes and bump minor. For example, use 0.1.1 for a fix after 0.1.0, 0.2.0-rc.1 for a preview of new features, then 0.2.0 for stable. No build metadata in release tags.
+
+1. Change only the package version, run `cargo check --offline` after locked installation to refresh the root lock entry, and inspect Cargo.lock. Don't update dependencies incidentally.
+2. Add a nonempty heading of the form `## 0.2.0-rc.1` to CHANGELOG.md with user impact and migration notes. Release notes are extracted from that section. Update docs and verify the [acceptance checks](acceptance.md).
+3. Run `make install && make verify`, then `python3 scripts/version.py v0.2.0-rc.1` for that example. Inspect target/dist, verify the extracted app on a real Mac, review the diff and merge. Use the actual version in all commands.
+4. Check out the clean merged default-branch commit. With explicit owner authorization only, create and push **one** annotated tag. For the first stable release:
+
+```sh
+git switch main
+git pull --ff-only origin main
+test -z "$(git status --porcelain)" && test "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)"
+python3 scripts/version.py v0.1.0
+git tag -a v0.1.0 -m "Retto 0.1.0"
+git push origin refs/tags/v0.1.0
+```
+
+Stop on any error. For a prerelease, after preparing and merging 0.2.0-rc.1 instead:
+
+```sh
+python3 scripts/version.py v0.2.0-rc.1
+git tag -a v0.2.0-rc.1 -m "Retto 0.2.0-rc.1"
+git push origin refs/tags/v0.2.0-rc.1
+```
+
+## Publication and recovery
+
+The tag workflow checks the exact tag, default branch ancestry, SemVer and manifest equality. It reruns the same locked checks on macos-15 (Apple Silicon), packages Retto-VERSION-macOS-arm64.zip and SHA256SUMS, extracts and tests the exact ZIP. The Linux publishing job alone has contents write. It compares the remote tag to HEAD, checks the archive digest, stages a draft, verifies uploaded GitHub SHA-256 digests and only then publishes. Prereleases are not latest. The Actions transfer artifact is replaceable on a full rerun; GitHub Release assets are never overwritten.
+
+Inspect the workflow summary and the Releases tab. With gh authenticated for the intended repository, for example:
+
+```sh
+gh release view v0.1.0 --json tagName,isDraft,isPrerelease,assets
+mkdir -p target/inspection
+gh release download v0.1.0 --dir target/inspection
+(cd target/inspection && shasum -a 256 -c SHA256SUMS)
+```
+
+Confirm the expected commit, asset names, stable/prerelease state, release notes and launch on supported hardware. Use a fresh inspection directory per download. Local checks do not verify GitHub permissions, Gatekeeper acceptance or deployment.
+
+- Before publishing, retry transient runner failures on the same commit. For an interrupted upload, rerun only the failed job so it reuses the exact archive. Matching draft assets are reused.
+- A stale, mismatched or partial draft asset stops publication. Inspect it. Only with authorization remove the failed draft (never its tag), then retry if the commit is sound. Don't replace public assets.
+- If publication might have succeeded, inspect first. A published release is immutable by policy. For faulty code, ship a new patch or prerelease version through review. Never move or delete a pushed tag.
+- A Pages failure is independent. Check Pages source and environment branch policy and rerun the failed deploy after correction.
+
+No Homebrew or other registry is updated. Ad-hoc signing checks bundle integrity, not publisher identity. Developer ID signing and Apple notarization require separate owner credentials and are not performed by this workflow.

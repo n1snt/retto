@@ -1,0 +1,65 @@
+# Retto defaults. Omitted fields inherit these values.
+[general]
+launch_at_login = false # Opt in from an installed app bundle.
+menu_bar_icon = false
+live_reload = true
+
+[behavior]
+maximize_respects_gaps = true
+follow_window_to_display = true
+
+[gaps]
+inner = 8 # points between tiles
+outer = 8 # points at screen edges
+# left = 12
+# right = 12
+# top = 12
+# bottom = 12
+# horizontal = 10 # between columns
+# vertical = 10   # between rows
+
+[cycling]
+enabled = true
+ratios = [0.5, 0.6666666667, 0.3333333333]
+
+[animation]
+enabled = true
+type = "spring" # or easing
+respect_reduce_motion = true
+
+[animation.spring]
+preset = "snappy" # smooth, bouncy or custom
+stiffness = 400
+damping = 35
+mass = 1
+
+[animation.easing]
+duration_ms = 140
+curve = "ease-out"
+
+# An explicit table replaces all default bindings.
+[keybindings]
+"ctrl+alt+q" = "top-left"
+"ctrl+alt+w" = "top-half"
+"ctrl+alt+e" = "top-right"
+"ctrl+alt+a" = "left-half"
+"ctrl+alt+s" = "center-half"
+"ctrl+alt+d" = "right-half"
+"ctrl+alt+z" = "bottom-left"
+"ctrl+alt+x" = "bottom-half"
+"ctrl+alt+c" = "bottom-right"
+"ctrl+alt+f" = "maximize"
+# "ctrl+alt+r" = "layout:reading"
+# "ctrl+alt+return" = "restore"
+
+[ignore]
+apps = [] # bundle IDs
+
+# [layouts.reading]
+# width = 0.65
+# height = 0.95
+# position = "center"
+
+# [displays."LG UltraWide".gaps]
+# inner = 12
+# outer = 16
