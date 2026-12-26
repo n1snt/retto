@@ -36,5 +36,20 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - name: Check Pages source
+        id: source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if mode=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .build_type 2>error.log); then
+            echo "mode=$mode" >> "$GITHUB_OUTPUT"
+          elif ! grep -q 'HTTP 404' error.log; then
+            echo "::error::Cannot read Pages settings"
+            exit 1
+          fi
+          if [[ "${mode:-}" != workflow ]]; then
+            echo "::notice::Pages not configured. Select GitHub Actions under Settings > Pages."
+          fi
       - id: deployment
+        if: steps.source.outputs.mode == 'workflow'
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

@@ -6,7 +6,7 @@ No remote URL is assumed. Create or select the owner-approved GitHub repository,
 
 Private repositories build and test documentation without publishing it. To opt in only if your GitHub plan supports Pages and the intended site visibility is acceptable, set **Settings → Secrets and variables → Actions → Variables → RETTO_PAGES** to `true`. A private repository does not necessarily mean a private site.
 
-The CI verification job runs for PRs and default-branch pushes. Only a verified default-branch push can upload and deploy the site. The deployment environment reports the actual URL. This is a native application: Pages hosts docs, not the macOS runtime. Links work at repository subpaths. No PAT, registry credentials, CNAME or external hosting is required.
+The CI verification job runs for PRs and default-branch pushes. Only a verified default-branch push can upload and deploy the site. Deployment skips with a notice until the Pages source is GitHub Actions. The deployment environment reports the actual URL. This is a native application: Pages hosts docs, not the macOS runtime. Links work at repository subpaths. No PAT, registry credentials, CNAME or external hosting is required.
 
 ## Prepare a version
 
