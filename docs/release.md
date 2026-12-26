@@ -54,6 +54,12 @@ Confirm the expected commit, asset names, stable/prerelease state, release notes
 - If publication might have succeeded, inspect first. A published release is immutable by policy. For faulty code, ship a new patch or prerelease version through review. Never move or delete a pushed tag.
 - A Pages failure is independent. Check Pages source and environment branch policy and rerun the failed deploy after correction.
 
+## Context7
+
+Add the public GitHub repository to [Context7](https://context7.com/dashboard) once. Store its API key as the `CONTEXT7_API_KEY` GitHub Actions repository secret. The root `context7.json` excludes maintainer material and keeps the README, actions, configuration and performance guides.
+
+After the Release workflow succeeds, Refresh Context7 requests a reindex of the default branch. It runs independently of publication. To retry or refresh after setup, run `gh workflow run context7.yml --ref main`. A successful request starts indexing; check Context7 for completion.
+
 ## Homebrew cask
 
 `make package` generates two recipes from the exact version and ZIP digest. Both install Retto.app and use Homebrew’s binary stanza to link the bundled CLI into the Homebrew prefix. A cask-managed installation needs no additional CLI install. Do not mix a manual install with a cask in the same location.

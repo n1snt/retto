@@ -1,0 +1,19 @@
+{
+  "$schema": "https://context7.com/schema/context7.json",
+  "projectTitle": "Retto",
+  "description": "Retto is a keyboard-driven window manager for macOS 14 and later. Use shortcuts or the CLI to tile windows, and configure layouts, gaps, animations and per-display settings in TOML.",
+  "excludeFolders": [".pi", ".github", "site"],
+  "excludeFiles": [
+    "AGENTS.md",
+    "CHANGELOG.md",
+    "CONTRIBUTING.md",
+    "acceptance.md",
+    "architecture.md",
+    "release.md"
+  ],
+  "rules": [
+    "Edit ~/.config/retto/config.toml and run `retto check` to validate changes.",
+    "An explicit [keybindings] table replaces all default shortcuts. Preserve any bindings the user wants to keep.",
+    "Retto moves windows only on request. Do not suggest automatic tiling or mouse snapping."
+  ]
+}
