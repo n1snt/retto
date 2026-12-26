@@ -4,6 +4,8 @@
 
 No remote URL is assumed. Create or select the owner-approved GitHub repository, set its default branch to main and push reviewed code only with authorization. In **Settings → Actions → General**, allow GitHub-owned actions, enable Actions and allow the workflow's explicit job permissions; keep default workflow permissions read-only. Do not enable write tokens for fork PRs. In **Settings → Pages → Build and deployment → Source**, choose **GitHub Actions**. Allow the default branch in **Settings → Environments → github-pages → Deployment branches and tags**. Protect the default branch and restrict creation of v* tags to trusted maintainers. A tag can select workflow code, so tag protections matter.
 
+Private repositories build and test documentation without publishing it. To opt in only if your GitHub plan supports Pages and the intended site visibility is acceptable, set **Settings → Secrets and variables → Actions → Variables → RETTO_PAGES** to `true`. A private repository does not necessarily mean a private site.
+
 The CI verification job runs for PRs and default-branch pushes. Only a verified default-branch push can upload and deploy the site. The deployment environment reports the actual URL. This is a native application: Pages hosts docs, not the macOS runtime. Links work at repository subpaths. No PAT, registry credentials, CNAME or external hosting is required.
 
 ## Prepare a version
