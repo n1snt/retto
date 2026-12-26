@@ -116,7 +116,8 @@ article h1 { font-size: 3.1rem; }
 article > p { margin: 1rem 0 1.6rem; }
 article li { margin: .5rem 0; }
 .downloads h2 { margin-top: 2.3rem; }
-.downloads ol { padding-left: 1.25rem; margin-top: 2rem; }
+.downloads .buttons { margin-top: 1rem; gap: 1.25rem; }
+.downloads ol { padding-left: 1.25rem; margin-top: 1rem; }
 code { background: #e7efea; padding: .16em .28em; border-radius: .3rem; }
 pre { overflow: auto; padding: 1.2rem; border-radius: .65rem; color: #eafff3; background: var(--ink); }
 pre code { background: none; padding: 0; }
@@ -169,6 +170,7 @@ th { background: #edf3ef; }
   .keys button { padding: .7rem .48rem; gap: .4rem; font-size: .87rem; }
   .checker button { padding: .5rem .57rem; font-size: .86rem; }
   .buttons { gap: .45rem; }
+  .downloads .buttons { flex-direction: column; align-items: flex-start; gap: .75rem; }
   .bar { padding: 7px; }
   .document b { height: 5px; margin-bottom: 6px; }
 }
