@@ -18,6 +18,7 @@ on:
       - '!scripts/site.py'
       - 'scripts/*.swift'
       - 'scripts/*.sh'
+      - '.github/actionlint.yaml'
       - '.github/workflows/ci.yml'
       - '.github/workflows/release.yml'
   push:

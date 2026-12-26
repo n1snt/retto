@@ -36,7 +36,7 @@ git push origin refs/tags/v0.2.0-rc.1
 
 ## Publication and recovery
 
-The tag workflow checks the exact tag, default branch ancestry, SemVer and manifest equality. Two native jobs run the locked app checks, package and smoke-test their extracted ZIPs: `macos-26` for arm64 and `macos-26-intel` for x86_64. Both must pass. The Ubuntu publishing job alone has contents write. It verifies both archive sets separately, then assembles two ZIPs, one architecture-selecting retto.rb and a combined SHA256SUMS. It checks the remote tag against HEAD, stages a draft, verifies uploaded GitHub SHA-256 digests and only then publishes. Prereleases are not latest. The Actions transfer artifact is replaceable on a full rerun; GitHub Release assets are never overwritten.
+The tag workflow checks the exact tag, default branch ancestry, SemVer and manifest equality. Two native jobs run the locked app checks, package and smoke-test their extracted ZIPs: `xcode-27` for arm64 and `macos-26-intel` for x86_64. Both must pass. The Ubuntu publishing job alone has contents write. It verifies both archive sets separately, then assembles two ZIPs, one architecture-selecting retto.rb and a combined SHA256SUMS. It checks the remote tag against HEAD, stages a draft, verifies uploaded GitHub SHA-256 digests and only then publishes. Prereleases are not latest. The Actions transfer artifact is replaceable on a full rerun; GitHub Release assets are never overwritten.
 
 Inspect the workflow summary and the Releases tab. With gh authenticated for the intended repository, for example:
 
