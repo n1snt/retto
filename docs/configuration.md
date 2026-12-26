@@ -2,6 +2,8 @@
 
 Retto reads `~/.config/retto/config.toml`. The [annotated defaults](../config.toml) are embedded in the binary. Use `retto init` once, or start with an empty file. Omitted fields inherit defaults. An explicit `[keybindings]` **replaces** the whole map. An empty table disables all shortcuts.
 
+Use the [browser validator](https://n1snt.github.io/retto/configuration.html) or run `retto check` in Terminal. The browser accepts UTF-8 TOML up to 64 KiB. Both use the same Rust parser. Neither can predict conflicts with running apps or whether a particular window can resize.
+
 Every setting below is reloadable. Save the file or run `retto reload`; effects apply to future commands, not existing window positions. If watching is off, reload manually to re-enable it. A missing file means defaults, including after deletion. A malformed edit keeps the last accepted settings. A conflicting shortcut rejects the new map and keeps existing registrations. Check `retto status` for the most recent reload error. Do not move the whole config directory while running.
 
 `retto config` resolves the file on disk, not a cached runtime snapshot. Use `retto schema > ~/.config/retto/schema.json` after init to generate JSON Schema. For Taplo, put `#:schema ./schema.json` on the first line of config.toml. The schema suggests keys, actions and enum values; `retto check` is authoritative for ranges and cross-references.

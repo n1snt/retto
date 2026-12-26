@@ -5,6 +5,12 @@ publish = false
 version = "0.1.0"
 edition = "2024"
 
+# Build the browser checker from the same modules without shipping it in Retto.app.
+[[example]]
+name = "validator"
+path = "src/validator.rs"
+crate-type = ["cdylib"]
+
 [dependencies]
 serde = { version = "1.0.230", features = ["derive"] }
 toml = "0.9"

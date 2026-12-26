@@ -14,6 +14,7 @@ build.rs                  clang, archive and framework linkage
 config.toml               embedded defaults and user template
 src/
   main.rs                 argument routing, file operations and schema export
+  validator.rs            WebAssembly entry point for the same config parser
   cli_install.rs          consent, destination choice and safe CLI symlinks
   config.rs, keys.rs      parsing, validation, gap precedence, Carbon key encoding
   layout.rs               actions, geometry and per-window cycle history
@@ -29,14 +30,17 @@ native/
   clock.m                 screen-synchronized animation callbacks
   window.m                Accessibility and visible screen coordinates
 tests/cli.rs              process-level CLI tests
-scripts/                  size, site/style, requirements, icon, package/smoke,
+site/                     public page templates, styles, preview and local checker
+scripts/                  size, site generator, requirements, icon, package/smoke,
                           cask generation, version, publish and delivery tests
 docs/                     configuration, actions, performance, architecture, acceptance, release
 Makefile                  local and CI commands
 README.md, CONTRIBUTING.md, CHANGELOG.md, LICENSE
 ```
 
-Generated artifacts go under target, never in source. The bundle includes both Retto’s license and third-party dependency notices. The Pages builder renders repository Markdown directly; no second copy of a guide.
+Generated artifacts go under target, never in source. The bundle includes both Retto’s license and third-party dependency notices. The public site has Home, Config and Downloads pages plus a GitHub link. The Config reference renders docs/configuration.md and docs/actions.md. Keep contributor and release material in the repository.
+
+The validator compiles the native Rust config and layout modules as a WebAssembly example, without AppKit or a second parser. The browser passes UTF-8 through one fixed 64 KiB buffer and reads diagnostics as text. No file contents are submitted. scripts/test-validator.mjs checks the built module against the CLI in a temporary home.
 
 ## Boundaries
 

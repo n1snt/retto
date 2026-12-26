@@ -1,0 +1,26 @@
+<article>
+  <h1>Config</h1>
+  <p>Edit <code>~/.config/retto/config.toml</code>. Retto reloads it when you save.</p>
+  <section class="checker" aria-labelledby="check-heading">
+    <div class="row">
+      <h2 id="check-heading">Check your config</h2>
+      <button id="open" type="button">Open file…</button>
+      <input id="file" type="file" accept=".toml,text/plain,application/toml" hidden>
+    </div>
+    <textarea aria-label="TOML configuration" id="editor" rows="7" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Paste your config here…&#10;&#10;[gaps]&#10;inner = 8&#10;outer = 12"></textarea>
+    <div class="buttons">
+      <button class="primary" id="check" type="button">Validate</button>
+      <button id="example" type="button">Load defaults</button>
+      <button id="save" type="button" disabled>Save a copy</button>
+    </div>
+    <output id="result" for="editor" role="status">Checked in your browser. Nothing is uploaded.</output>
+    <noscript>Enable JavaScript or run <code>retto check</code> in Terminal.</noscript>
+  </section>
+  <div class="row">
+    <h2>Settings &amp; commands</h2>
+    <div class="files"><a href="schema.json" download>Schema</a> · <a href="config.toml" download>Defaults ↓</a></div>
+  </div>
+  <p>Omit a setting to keep its default. An explicit <code>[keybindings]</code> table replaces all default shortcuts.</p>
+  {reference}
+</article>
+<script type="module" src="config.js"></script>

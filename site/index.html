@@ -1,0 +1,54 @@
+<section class="hero">
+  <div>
+    <h1>Tile windows<br>with a shortcut.</h1>
+    <p>Retto moves and resizes the active window on your Mac. Everything else stays where you left it.</p>
+    <div class="buttons">
+      <a class="primary" href="downloads.html">Get Retto <span aria-hidden="true">↓</span></a>
+      <a href="{repo}">View on GitHub <span aria-hidden="true">↗</span></a>
+    </div>
+    <p class="hint">macOS 14 or later · Built with Rust</p>
+  </div>
+  <figure aria-label="Window preview">
+    <div class="desktop" aria-hidden="true">
+      <div class="window" id="window">
+        <div class="bar"><i></i><i></i><i></i></div>
+        <div class="document"><b></b><b></b><b></b><b></b><b></b></div>
+      </div>
+    </div>
+    <figcaption><span id="preview" aria-live="polite">Left half</span><span id="chord">⌃ ⌥ A</span></figcaption>
+  </figure>
+</section>
+<section class="shortcuts">
+  <h2>Default shortcuts</h2>
+  <p>Hold <kbd>Control</kbd> + <kbd>Option</kbd> and press a key. Select a shortcut below to preview it.</p>
+  <div class="keys">{shortcuts}</div>
+  <p class="hint">Repeat a half shortcut to cycle through ½, ⅔ and ⅓.</p>
+</section>
+<section class="features">
+  <h2>Make it yours</h2>
+  <div>
+    <h3>Layouts &amp; gaps</h3>
+    <p>Set a wider margin on your external display, or give your editor 70% of the screen.</p>
+    <a href="configuration.html#gaps">Explore settings →</a>
+  </div>
+  <div>
+    <h3>Motion</h3>
+    <p>Choose a spring, set a duration or skip animation. Retto follows your display’s refresh rate, including ProMotion.</p>
+    <a href="configuration.html#animation">Tune animations →</a>
+  </div>
+  <div>
+    <h3>Performance</h3>
+    <p>On an M1 Pro, the 210 ms easing profile used 1–1.5% of one CPU core while moving and resizing a test window.</p>
+    <a href="{repo}/blob/main/docs/performance.md">See measurements ↗</a>
+  </div>
+</section>
+<section class="faq">
+  <h2>Common questions</h2>
+  <details><summary>Will Retto rearrange my other windows?</summary>
+    <p>No. Retto only moves the window you ask it to. Dragging windows to the screen edge won’t trigger Retto.</p></details>
+  <details><summary>Why does it need Accessibility access?</summary>
+    <p>macOS requires it to move and resize windows in other apps. Retto doesn’t record your screen or send telemetry.</p></details>
+  <details><summary>Can I change the shortcuts?</summary>
+    <p>Yes. Edit <code>~/.config/retto/config.toml</code>. You can <a href="configuration.html">validate your file</a> before saving it.</p></details>
+</section>
+<script src="preview.js" defer></script>

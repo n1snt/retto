@@ -1,13 +1,13 @@
 # Development
 
-Use a Mac with macOS 14+, Apple development tools (clang, Swift, iconutil, codesign), rustup, Make, curl, system Ruby (cask syntax check) and Python 3.9+ with venv. No account, signing identity or Accessibility grant is required for automated checks. A GUI login session is needed for AppKit.
+Use a Mac with macOS 14+, Apple development tools (clang, Swift, iconutil, codesign), rustup, Make, curl, system Ruby (cask syntax check), Node.js 20+ (browser validator tests) and Python 3.9+ with venv. No account, signing identity or Accessibility grant is required for automated checks. A GUI login session is needed for AppKit.
 
 ```sh
 make install
 make verify
 ```
 
-Install fetches locked crates, provisions the Python venv with hash-locked docs dependencies and downloads and checksum-verifies actionlint 1.7.12 under target/tools. Cargo reads rust-toolchain.toml. To start from scratch run `make clean` first, which removes target and .venv. Don't run cleanup while using the built app.
+Install adds the wasm32-unknown-unknown target for the docs validator, fetches locked crates, provisions the Python venv with hash-locked docs dependencies and downloads and checksum-verifies actionlint 1.7.12 under target/tools. Cargo reads rust-toolchain.toml. To start from scratch run `make clean` first, which removes target and .venv. Don't run cleanup while using the built app.
 
 | Task | Command |
 | --- | --- |
@@ -17,7 +17,7 @@ Install fetches locked crates, provisions the Python venv with hash-locked docs 
 | Strict compiler checks including tests | make check |
 | Rules, CLI and release tests | make test |
 | Optimized CLI | make build |
-| Build and link-check site under /retto/ | make docs |
+| Build and link-check site under /retto/ and test validator parity | make docs |
 | Preview at http://127.0.0.1:8000/retto/ | make preview |
 | Bundle, zip, generate casks, verify signature and smoke-test extracted app and CLI | make package |
 | All quality gates including packaging | make verify |

@@ -1,0 +1,21 @@
+<article class="downloads">
+  <h1>Downloads</h1>
+  <p>Retto runs on macOS 14 or later.</p>
+  <div class="buttons">
+    <a class="primary" href="{repo}/archive/refs/heads/main.zip">Download source ↓</a>
+    <a href="{repo}/releases">GitHub Releases ↗</a>
+  </div>
+  <p>For source downloads, <a href="#source">build the app first</a>. For a macOS release ZIP, follow these steps:</p>
+  <ol>
+    <li>Unzip the download and move <strong>Retto.app</strong> to Applications.</li>
+    <li>Quit other window managers that use the same shortcuts. Open Retto and choose whether to install the terminal command.</li>
+    <li>Allow Retto in <strong>System Settings → Privacy &amp; Security → Accessibility</strong>.</li>
+  </ol>
+  <p class="hint">Release builds target Apple Silicon and aren’t notarized. If macOS blocks a download, build from source.</p>
+  <h2 id="source">Build from source</h2>
+  <p>Install the <a href="{repo}/blob/main/CONTRIBUTING.md">build tools&nbsp;↗</a>, then run these commands from the extracted folder:</p>
+  <pre><code>make install
+make package
+open target</code></pre>
+  <p>Move <strong>Retto.app</strong> to Applications, then follow the steps above.</p>
+</article>
