@@ -16,7 +16,7 @@ On an M1 Pro MacBook Pro with a 120 Hz display, the 210 ms easing profile finish
 | Custom spring B | 185 ms | 301 ms | 2.1% / 1.8% |
 | Ease-in-out, 210 ms | 200 ms | 228 ms | 1.5% / 1.0% |
 
-Median times from CLI launch to observed window changes, 16 actions per profile in one AppKit test window. CPU is a percentage of one core averaged over repeated commands. These are test profiles, not the default spring. [Measurements and settings](docs/performance.md)
+Median times from CLI launch to observed window changes, 16 actions per profile in one AppKit test window. CPU is a percentage of one core averaged over repeated commands. These are test profiles, not the default spring. [Measurements and settings](docs/performance.md) · [Retto vs Rectangle](docs/performance.md#retto-vs-rectangle)
 
 ## Get started
 

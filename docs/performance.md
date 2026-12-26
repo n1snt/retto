@@ -4,6 +4,25 @@
 
 These results come from one Apple M1 Pro MacBook Pro running macOS 27.2.1 on its built-in 120 Hz ProMotion display. We tested [Retto 9ea64f5](https://github.com/n1snt/retto/commit/9ea64f5) with a lightweight AppKit window. The two springs are custom configurations, **not** the default `snappy` preset.
 
+## Retto vs Rectangle
+
+On the same M1 Pro laptop, Rectangle 0.95 and [Retto 331c6ed](https://github.com/n1snt/retto/commit/331c6ed) each controlled a real, instrumented AppKit window. With animations off, Retto used about 59% less physical memory and 42% less resident-process CPU during this workload. With spring A, Retto used more CPU than Rectangle while animating.
+
+| Measurement | Rectangle | Retto, spring A | Retto, instant |
+| --- | ---: | ---: | ---: |
+| Physical footprint after idle | 19.88 MiB | 8.41 MiB | 8.06 MiB |
+| Idle CPU, one core | 0.019% | 0.001% | 0.011% |
+| Active CPU, one core | 0.328% | 1.958% | 0.192% |
+| First observed change | 42.38 ms | 16.76 ms | 16.66 ms |
+| Last observed change | 42.38 ms | 358.77 ms | 16.66 ms |
+| Observed changes per action | 1 | 39 | 1 |
+
+**These are not keyboard latency measurements.** The timer started at process launch: `open -g` with Rectangle’s action URL versus `retto run`. Launch Services and CLI overhead differ. CPU covers only the resident manager, not command launchers, the target app or WindowServer.
+
+One run per configuration: warm up on the left, idle for five seconds, then alternate right/left halves for 12 actions and maximize/left for 12 more, allowing 550 ms per action. Times and counts are medians over the 24 actions; AppKit notifications within 2 ms were grouped. The screen’s usable area was 2056 × 1290 pt. Rectangle and instant Retto had zero gaps; spring A had 8 pt gaps. We sampled physical footprint and cumulative process CPU time with `proc_pid_rusage`, converting Mach ticks with the host timebase. Treat the short idle samples as near zero, not a ranking.
+
+An earlier instant run exposed a height bug: starting from a short window, the first tile stopped at 742 pt instead of 1290 pt. The reported instant run started at full height so all measured actions reached their targets. These timings predate the resize fix; they do not measure the retry path.
+
 ## What the window did
 
 Each column is a median across 16 actions: eight moves and eight resizes. Times start just before launching the CLI command and include process startup and local IPC. They are not keyboard latency measurements.
