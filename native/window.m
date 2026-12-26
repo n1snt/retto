@@ -38,14 +38,20 @@ static bool readValue(AXUIElementRef win, CFStringRef key, AXValueType type, voi
     return v && CFGetTypeID(v) == AXValueGetTypeID() && AXValueGetValue(v, type, out);
 }
 
+bool readSize(AXUIElementRef win, Frame *frame) {
+    CGSize size;
+    if (!readValue(win, kAXSizeAttribute, kAXValueCGSizeType, &size)) return false;
+    frame->w = size.width;
+    frame->h = size.height;
+    return isfinite(size.width) && isfinite(size.height) && size.width > 0 && size.height > 0;
+}
+
 bool readFrame(AXUIElementRef win, Frame *frame) {
     CGPoint pos;
-    CGSize size;
-    if (!readValue(win, kAXPositionAttribute, kAXValueCGPointType, &pos) ||
-        !readValue(win, kAXSizeAttribute, kAXValueCGSizeType, &size)) return false;
-    *frame = (Frame){pos.x, pos.y, size.width, size.height};
-    return isfinite(pos.x) && isfinite(pos.y) && isfinite(size.width) &&
-        isfinite(size.height) && size.width > 0 && size.height > 0;
+    if (!readValue(win, kAXPositionAttribute, kAXValueCGPointType, &pos)) return false;
+    frame->x = pos.x;
+    frame->y = pos.y;
+    return isfinite(pos.x) && isfinite(pos.y) && readSize(win, frame);
 }
 
 static AXError setValue(AXUIElementRef win, CFStringRef key, AXValueType type, const void *data) {

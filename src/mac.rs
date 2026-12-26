@@ -1,4 +1,7 @@
-use crate::{keys::Shortcut, layout::Frame};
+use crate::{
+    keys::Shortcut,
+    layout::{Alignment, Frame},
+};
 use std::{
     ffi::{CStr, CString, c_char, c_void},
     path::Path,
@@ -10,6 +13,7 @@ unsafe extern "C" {
     fn trusted(ask: bool) -> bool;
     fn focused() -> Handle;
     fn readFrame(win: Handle, frame: &mut Frame) -> bool;
+    fn readSize(win: Handle, frame: &mut Frame) -> bool;
     fn applyFrame(win: Handle, frame: Frame, resize: bool, reposition: bool, last: bool) -> i32;
     fn raiseWindow(win: Handle);
     fn CFRelease(win: Handle);
@@ -49,17 +53,45 @@ impl Window {
             .map(Self)
             .ok_or_else(|| "focus a resizable standard window outside fullscreen".into())
     }
+    fn accepted_size(&self, mut frame: Frame) -> Result<Frame, String> {
+        unsafe { readSize(self.0.as_ptr(), &mut frame) }
+            .then_some(frame)
+            .ok_or_else(|| "could not read window size".into())
+    }
     pub fn frame(&self) -> Result<Frame, String> {
         let mut frame = Frame::default();
         unsafe { readFrame(self.0.as_ptr(), &mut frame) }
             .then_some(frame)
             .ok_or_else(|| "could not read window bounds".into())
     }
-    pub fn apply(&self, previous: Frame, frame: Frame, last: bool) -> Result<(), String> {
+    pub fn apply(
+        &self,
+        previous: Frame,
+        frame: Frame,
+        last: bool,
+        alignment: Option<Alignment>,
+    ) -> Result<(), String> {
         let (resize, reposition) = frame.changes(previous, last);
         if !resize && !reposition {
             return Ok(());
         }
+        if let Some(anchor) = alignment {
+            // Resolve constraints before moving, including during animation.
+            if resize {
+                self.write(frame, true, false, false)?;
+            }
+            let aligned = anchor.fit(frame, self.accepted_size(frame)?);
+            return self.write(aligned, false, true, false);
+        }
+        self.write(frame, resize, reposition, last)
+    }
+    fn write(
+        &self,
+        frame: Frame,
+        resize: bool,
+        reposition: bool,
+        last: bool,
+    ) -> Result<(), String> {
         let code = unsafe { applyFrame(self.0.as_ptr(), frame, resize, reposition, last) };
         if code != 0 {
             return Err(format!("macOS refused window frame (AX {code})"));

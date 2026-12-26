@@ -1,7 +1,7 @@
 use crate::{
     animation::Motion,
     config::Config,
-    layout::{Action, Frame, History, Tile},
+    layout::{Action, Alignment, Frame, History, Tile},
     mac::{self, Screen, Window},
 };
 use std::{collections::VecDeque, time::Instant};
@@ -10,6 +10,7 @@ struct Entry {
     window: Window,
     history: History,
     motion: Option<Motion>,
+    alignment: Option<Alignment>,
     time: Instant,
 }
 #[derive(Default)]
@@ -42,6 +43,7 @@ impl Windows {
                 window,
                 history: History::default(),
                 motion: None,
+                alignment: None,
                 time: Instant::now(),
             });
         let result = entry.run(action, c, frame);
@@ -57,7 +59,7 @@ impl Windows {
                 let previous = m.current;
                 let (frame, last) = m.step((now - e.time).as_secs_f64());
                 e.time = now;
-                match e.window.apply(previous, frame, last) {
+                match e.window.apply(previous, frame, last, e.alignment) {
                     Err(err) => {
                         eprintln!("{err}");
                         e.motion = None;
@@ -109,7 +111,9 @@ impl Entry {
         } else {
             a.frame(c, &s.name, s.area, frame, idx)?
         };
-        self.move_to(frame, target, c, s.id)?;
+        let alignment = a.alignment(s.area);
+        self.move_to(frame, target, c, s.id, alignment)?;
+        self.alignment = alignment;
         if transfer && c.behavior.follow_window_to_display {
             self.window.raise();
         }
@@ -125,6 +129,7 @@ impl Entry {
         target: Frame,
         c: &Config,
         display: u32,
+        alignment: Option<Alignment>,
     ) -> Result<(), String> {
         let settings = c.animation;
         if !settings.enabled
@@ -132,7 +137,7 @@ impl Entry {
             || from.close(target)
             || !mac::clock(display)
         {
-            self.window.apply(from, target, true)?;
+            self.window.apply(from, target, true, alignment)?;
             self.motion = None;
         } else {
             let velocity = self.motion.as_ref().map(|m| m.velocity).unwrap_or_default();

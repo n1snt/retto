@@ -81,6 +81,53 @@ fn rounding_never_doubles_or_loses_a_point() {
     }
 }
 #[test]
+fn right_cycle_keeps_minimum_width_on_screen() {
+    let c = config("[gaps]\nright=17");
+    let action = Action::Standard(Tile::RightHalf);
+    let mut history = History::default();
+    let mut frame = SCREEN;
+    for index in 0..4 {
+        assert_eq!(history.next(&action, frame, false), index);
+        let target = action.frame(&c, "", SCREEN, frame, index).unwrap();
+        let actual = Frame {
+            w: target.w.max(800.),
+            ..target
+        };
+        let aligned = action.alignment(SCREEN).unwrap().fit(target, actual);
+        assert_eq!(aligned.x + aligned.w, SCREEN.x + SCREEN.w - 17.);
+        assert_eq!(aligned.w, actual.w);
+        history.record(action.clone(), frame, aligned, index);
+        frame = aligned;
+    }
+    assert_eq!(history.original, Some(SCREEN));
+}
+
+#[test]
+fn constrained_corner_respects_both_edges_and_visible_origin() {
+    let action = Action::Standard(Tile::BottomRight);
+    let target = action
+        .frame(&config("[gaps]\nouter=9"), "", SCREEN, SCREEN, 0)
+        .unwrap();
+    let actual = Frame {
+        w: 900.,
+        h: 650.,
+        ..target
+    };
+    let anchor = action.alignment(SCREEN).unwrap();
+    let aligned = anchor.fit(target, actual);
+    assert_eq!(aligned.x + aligned.w, SCREEN.x + SCREEN.w - 9.);
+    assert_eq!(aligned.y + aligned.h, SCREEN.y + SCREEN.h - 9.);
+    let oversized = Frame {
+        w: SCREEN.w + 1.,
+        h: SCREEN.h,
+        ..target
+    };
+    let aligned = anchor.fit(target, oversized);
+    assert_eq!((aligned.x, aligned.y), (SCREEN.x, SCREEN.y));
+    assert_eq!(anchor.fit(target, target), target);
+}
+
+#[test]
 fn split_odd_width_has_one_gap() {
     let c = config("[gaps]\nleft=11\nright=17\nhorizontal=7\nvertical=5");
     let f = |tile| {

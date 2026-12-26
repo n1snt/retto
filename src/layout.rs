@@ -105,6 +105,20 @@ pub enum Action {
     Custom(Layout),
 }
 impl Action {
+    pub fn alignment(&self, screen: Frame) -> Option<Alignment> {
+        use Tile::*;
+        let position = match self {
+            Self::Custom(layout) => layout.position,
+            Self::Standard(Center) => Position::Center,
+            Self::Standard(
+                Maximize | IncreaseSize | DecreaseSize | MaximizeVertically | MaximizeHorizontally
+                | Restore | NextDisplay | PreviousDisplay,
+            ) => return None,
+            Self::Standard(tile) => tile.layout(0.5).position,
+        };
+        let (dx, dy) = position.anchors();
+        (dx != 0. || dy != 0.).then_some(Alignment { screen, dx, dy })
+    }
     pub fn cycles(&self) -> bool {
         use Tile::*;
         matches!(
@@ -192,19 +206,47 @@ impl Tile {
         }
     }
 }
-impl Layout {
-    fn place(self, a: Frame, h: f64, v: f64) -> Frame {
+#[derive(Clone, Copy)]
+pub struct Alignment {
+    screen: Frame,
+    dx: f64,
+    dy: f64,
+}
+impl Alignment {
+    // Keep the requested edge when an app enforces a different size.
+    pub fn fit(self, target: Frame, actual: Frame) -> Frame {
+        let axis = |origin: f64, delta: f64, anchor: f64, start: f64, available: f64| {
+            (origin + anchor * delta)
+                .round()
+                .clamp(start, start + available.max(0.))
+        };
+        let s = self.screen;
+        Frame {
+            x: axis(target.x, target.w - actual.w, self.dx, s.x, s.w - actual.w),
+            y: axis(target.y, target.h - actual.h, self.dy, s.y, s.h - actual.h),
+            ..actual
+        }
+    }
+}
+impl Position {
+    fn anchors(self) -> (f64, f64) {
         use Position::*;
-        let dx = match self.position {
+        let dx = match self {
             TopLeft | Left | BottomLeft => 0.,
             TopRight | Right | BottomRight => 1.,
             _ => 0.5,
         };
-        let dy = match self.position {
+        let dy = match self {
             TopLeft | Top | TopRight => 0.,
             BottomLeft | Bottom | BottomRight => 1.,
             _ => 0.5,
         };
+        (dx, dy)
+    }
+}
+impl Layout {
+    fn place(self, a: Frame, h: f64, v: f64) -> Frame {
+        let (dx, dy) = self.position.anchors();
         // Round shared boundaries, never two independent tile widths.
         let axis = |length: f64, gap: f64, fraction: f64, anchor: f64| {
             let start = (1. - fraction) * anchor;

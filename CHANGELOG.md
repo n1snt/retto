@@ -4,6 +4,7 @@
 
 Initial release candidate for local verification. No publication implied.
 
+- Keep edge tiles aligned when an app like System Settings enforces a minimum window size.
 - Keyboard-only macOS tiling with ten default shortcuts, repeat cycling, gaps, restore and multi-display actions.
 - Display-synchronized springs and easing, including ProMotion support, with fewer redundant Accessibility updates and support for Reduce Motion.
 - TOML layouts, exclusions, configuration reload, CLI and optional menu bar.
