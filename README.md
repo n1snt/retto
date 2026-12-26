@@ -1,79 +1,66 @@
 # Retto
 
-Keyboard-first window tiling for macOS. Move one focused window with a shortcut, repeat to change its size, or interrupt the spring mid-flight. No mouse zones or automatic rearrangement.
+Retto is a keyboard-first window manager for macOS, built in Rust. Put your editor on the left, a terminal on the right, and leave every other window alone. Press the same shortcut again to change the split.
 
-[Documentation](https://n1snt.github.io/retto/) · [Configuration](docs/configuration.md) · [Performance](docs/performance.md)
+[Website](https://n1snt.github.io/retto/) · [Config & validator](https://n1snt.github.io/retto/configuration.html) · [Downloads](https://n1snt.github.io/retto/downloads.html) · macOS 14+
 
-## Start here
+[![Retto layout illustration: a config editor on the left, Terminal and a shortcut reference on the right](docs/retto.png)](https://n1snt.github.io/retto/)
 
-macOS 14 or newer. For source builds, install Xcode or Command Line Tools and [rustup](https://rustup.rs/). The repository pins Rust. From this checkout:
+## How fast is it?
 
-```sh
-cargo build --locked --release
-target/release/retto preview left-half
-target/release/retto init
-target/release/retto check
-target/release/retto
-```
+On an M1 Pro MacBook Pro with a 120 Hz display, the 210 ms easing profile finished in **228 ms**. The faster of the two custom springs reached 95% of its destination sooner, then eased into place.
 
-Preview uses a virtual 1440 × 900 desktop and needs no permission. Init is optional and won't overwrite an existing file. Quit Rectangle before starting Retto: both use the same shortcuts. Allow the running executable or its host in **System Settings → Privacy & Security → Accessibility**, then relaunch if needed. The last command stays running; use a second terminal for CLI commands.
+| Animation | 95% of the way | Finished | Retto CPU, move / resize |
+| --- | ---: | ---: | ---: |
+| Custom spring A | 211 ms | 361 ms | 2.6% / 2.1% |
+| Custom spring B | 185 ms | 301 ms | 2.1% / 1.8% |
+| Ease-in-out, 210 ms | 200 ms | 228 ms | 1.5% / 1.0% |
 
-Focus a resizable window. Press **Control + Option + A** for the left half. Press again for two thirds, then one third. Try D on another window, or F to maximize without creating a Space.
+Median times from CLI launch to observed window changes, 16 actions per profile in one AppKit test window. CPU is a percentage of one core averaged over repeated commands. These are test profiles, not the default spring. [Measurements and settings](docs/performance.md)
 
-| Control + Option | Left | Middle | Right |
+## Get started
+
+1. Get a macOS ZIP from [Releases](https://github.com/n1snt/retto/releases) when available, or [build from source](#build-from-source). Release builds target Apple Silicon and aren't notarized.
+2. Move **Retto.app** to Applications. Quit other window managers using the same shortcuts, then open Retto.
+3. Allow Retto in **System Settings → Privacy & Security → Accessibility**. Installing the terminal command is optional.
+
+Hold **Control + Option** and press a key:
+
+| | Left | Middle | Right |
 | --- | --- | --- | --- |
-| Top | Q · quarter | W · half | E · quarter |
-| Middle | A · half | S · centered half | D · half |
-| Bottom | Z · quarter | X · half | C · quarter |
+| Top | **Q** · top left | **W** · top half | **E** · top right |
+| Middle | **A** · left half | **S** · center half | **D** · right half |
+| Bottom | **Z** · bottom left | **X** · bottom half | **C** · bottom right |
 
-## Install the app
+Press **F** with the same modifiers to maximize without entering fullscreen. Repeat a half shortcut to cycle through ½, ⅔ and ⅓. No drag zones or automatic rearranging.
 
-1. Follow [development setup](CONTRIBUTING.md) and run `make package`, or use [GitHub Releases](https://github.com/n1snt/retto/releases) when available. For a release, download the ZIP, `retto.rb` and `SHA256SUMS` together and run `shasum -a 256 -c SHA256SUMS` before unpacking. Release builds target Apple Silicon and are ad-hoc signed, not notarized. If Gatekeeper blocks the download, build from source.
-2. Quit any running copy. Move `Retto.app` into **Applications**, then open it there. Choose **Install** to link the CLI, or **Not Now** to keep using just the app. An existing working link needs no prompt.
-3. Grant Accessibility access, open a new terminal, and run:
+## Make it yours
 
-```sh
-retto status
-retto doctor
-retto list-actions
-retto run restore
-retto stop
-```
-
-Missed the prompt? Choose **Install or Repair CLI…** in the optional menu bar or run `/Applications/Retto.app/Contents/MacOS/retto install-cli`. See [CLI setup and PATH troubleshooting](docs/actions.md). The [Homebrew recipe](docs/release.md) links the CLI automatically. No public tap is required for the direct app install.
-
-## Customize
-
-Edit `~/.config/retto/config.toml`. For example, this complete minimal file retains all default bindings:
+Run `retto init` to create `~/.config/retto/config.toml`, or start with just the settings you want to change:
 
 ```toml
 [gaps]
-inner = 10
-outer = 14
+inner = 8
+outer = 12
 
 [animation.spring]
 preset = "smooth"
 ```
 
-See [all settings](docs/configuration.md), [actions and commands](docs/actions.md), [architecture](docs/architecture.md), [verification](docs/acceptance.md), [changes](CHANGELOG.md) and the [release guide](docs/release.md).
+Retto reloads the file on save and keeps the last working settings if an edit fails. Run `retto check` or [validate in your browser](https://n1snt.github.io/retto/configuration.html). Your file stays on your device.
 
-## Performance on ProMotion
+[All settings](docs/configuration.md) · [Shortcuts, CLI and installation help](docs/actions.md) · [Default config](config.toml)
 
-Retto requests the display’s native refresh rate during motion and stops requesting frames at rest. On a 120 Hz MacBook Pro with an M1 Pro, **210 ms ease-in-out finished in 228 ms** from CLI launch to the last observed window change. That was 37% less time than the first custom spring below.
+## Build from source
 
-| Animation | Median finish | Retto CPU: move / resize |
-| --- | ---: | ---: |
-| Custom spring A | 361 ms | 2.6% / 2.1% |
-| Custom spring B | 301 ms | 2.1% / 1.8% |
-| Ease-in-out, 210 ms | 228 ms | 1.5% / 1.0% |
+Install [the build tools](CONTRIBUTING.md), then run these commands from the repository root:
 
-These are measurements from one AppKit test window, not guarantees or results for the default `snappy` preset. CPU percentages are fractions of one core averaged over repeated commands. [See the test method, GPU measurements and exact settings](docs/performance.md).
+```sh
+make install
+make package
+open target
+```
 
-## Troubleshooting
+Move the resulting **Retto.app** to Applications. If a shortcut doesn't work, run `retto doctor` to check permissions and registration. To run the full test suite, use `make verify`.
 
-- No reaction? Run `retto status`. Quit other hotkey managers, check Accessibility after replacing a build, then `retto reload`. Retto has no Dock or menu icon by default.
-- Cannot tile a panel? Try a standard, non-fullscreen document. Some applications enforce minimum sizes or character cells.
-- Unexpected movement? Disable macOS drag tiling separately in Desktop & Dock. Retto does not modify system tiling preferences.
-- Invalid edits? `retto check` reports configuration errors. Fix the file and save again. If live reload is off, use `retto reload`.
-
-Source available under [MITNC-1.1](LICENSE), not an OSI open-source license. Based on the [MIT + No Capture license](https://github.com/the-shop/mitnc). No telemetry or runtime network service.
+[Contributing](CONTRIBUTING.md) · [Architecture](docs/architecture.md) · [Changelog](CHANGELOG.md) · [Source available under MITNC-1.1](LICENSE)
